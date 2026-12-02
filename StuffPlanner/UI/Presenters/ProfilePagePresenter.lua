@@ -4,10 +4,15 @@
 --   ns.ProfilePagePresenter.autoLabel(profile?) -> L.PROFILE_AUTO_NAMED (nom court) | L.PROFILE_AUTO sans profil
 --   cellText(profile?) -> « Agi > For » : 2 premières stats (order, sinon poids positifs décroissants),
 --     L.STAT_SHORT_<clé> sinon libellé complet ; "" s'il n'y a rien
---   card(ctx) -> {title, roleText, originText, bars, more, moreText, compareText, compared, editable} ;
+--   card(ctx) -> {title, roleText, originText, sourceText, bars, allBars, more, moreText, lessText,
+--     compareText, compared, editable} ;
 --     ctx = {profile?, reason = « talents » | « default » ?, manual = bool, secondary = profil comparé ?} ;
 --     origine : manuel > talents > défaut ; bars = CARD_BARS (5) premières lignes à poids positif de
---     ProfilePresenter.weightRows, more = lignes positives restantes ; sans profil : L.BEST_NO_PROFILE, vide
+--     ProfilePresenter.weightRows, allBars = toutes ces lignes, more = lignes positives restantes ;
+--     sourceText = L.PROFILE_SOURCE ("" sans source) ; sans profil : L.BEST_NO_PROFILE, vide
+--   changeEntries(ctx) -> {{key, label}, …} : menu « Changer de profil… » ; ctx = {options =
+--     ProfilePresenter.options, auto = profil automatique résolu ?, manual = bool} ; AUTO_KEY (autoLabel) en
+--     tête si manual, puis les options non actives
 --   customEntries(ctx) -> {{key, label}, …} : menu ⋯ d'un profil personnalisé ; ctx = {active, secondary} ;
 --     use, compare | uncompare (sauf actif), puis rename, export, delete
 --   editorState(ctx) -> {basedOnText, noteText, dirty, statusText, canSave, canSaveAs, confirmBack} ;
@@ -25,6 +30,8 @@ ns.ProfilePagePresenter = ProfilePagePresenter
 
 local CELL_STATS = 2
 local CARD_BARS = 5
+
+ProfilePagePresenter.AUTO_KEY = "auto"
 
 local function weightOf(profile, key)
     return ((profile.rankWeights or profile.weights or {})[key] or 0)
@@ -83,8 +90,9 @@ end
 function ProfilePagePresenter.card(ctx)
     local profile = ctx.profile
     if not profile then
-        return { title = L.BEST_NO_PROFILE, roleText = "", originText = "", bars = {}, more = 0, moreText = "",
-            compareText = "", compared = false, editable = false }
+        return { title = L.BEST_NO_PROFILE, roleText = "", originText = "", sourceText = "", bars = {},
+            allBars = {}, more = 0, moreText = "", lessText = "", compareText = "", compared = false,
+            editable = false }
     end
     local rows = positiveRows(profile)
     local bars = {}
@@ -97,14 +105,30 @@ function ProfilePagePresenter.card(ctx)
         title = ns.ProfilePresenter.label(profile),
         roleText = L.PROFILE_CARD_ROLE,
         originText = origin(ctx),
+        sourceText = profile.source and L.PROFILE_SOURCE:format(profile.source) or "",
         bars = bars,
+        allBars = rows,
         more = more,
         moreText = more > 0 and L.PROFILE_SEE_ALL:format(more) or "",
+        lessText = L.PROFILE_SEE_LESS,
         compareText = secondary and L.PROFILE_COMPARE_EXPLAIN:format(ns.ProfilePresenter.label(secondary))
             or L.PROFILE_COMPARE_OFF,
         compared = secondary ~= nil,
         editable = true,
     }
+end
+
+function ProfilePagePresenter.changeEntries(ctx)
+    local entries = {}
+    if ctx.manual then
+        entries[1] = { key = ProfilePagePresenter.AUTO_KEY, label = ProfilePagePresenter.autoLabel(ctx.auto) }
+    end
+    for _, option in ipairs(ctx.options or {}) do
+        if not option.active then
+            entries[#entries + 1] = { key = option.id, label = option.label }
+        end
+    end
+    return entries
 end
 
 function ProfilePagePresenter.customEntries(ctx)

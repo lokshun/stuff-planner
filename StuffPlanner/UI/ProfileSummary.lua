@@ -1,11 +1,13 @@
 -- CONTRAT
--- Résumé du profil actif en tête de l'onglet Profil. Cadres seulement (vérifiés en jeu).
--- Charger après Theme.lua, avant ProfileTab.lua.
---   ns.ProfileSummary.create(parent, onEdit, onCompare) -> frame (largeur du parent) ; onEdit() au clic sur
---     « Modifier », onCompare(button) au clic sur « Comparer… » (sous « Modifier »)
---   ns.ProfileSummary.render(summary, compareText) -> hauteur (pixels) ; summary = ProfilePresenter.summary :
---     titre, puis stats principales, plafonds et source (lignes vides sautées), puis compareText (profil
---     comparé, en bleu) ; « Modifier » si summary.editable ; « Comparer… » toujours
+-- Carte du profil actif en tête de la vue Poids de l'onglet Profil. Cadres seulement (vérifiés en jeu).
+-- Charger après Theme.lua, Skin.lua et WeightBars.lua, avant ProfileTab.lua.
+--   ns.ProfileSummary.create(parent, actions) -> frame (largeur du parent, fond ns.Skin.panel) ;
+--     actions = {change(button), customize(), compare(button), toggle()} : boutons « Changer de profil… »,
+--     « Personnaliser », « Comparer… » ; toggle au clic sur « Voir tout (+N) » / « Voir moins »
+--   ns.ProfileSummary.render(card, expanded) -> hauteur (pixels) ; card = ProfilePagePresenter.card : titre,
+--     provenance, rôle, source (lignes vides sautées), barres (card.bars, card.allBars si expanded), lien
+--     Voir tout / Voir moins (si card.more > 0), explication du gain bleu (bleu si card.compared), boutons
+--     (« Personnaliser » si card.editable) ; boutons à la ligne s'ils ne tiennent pas sur une
 
 local _, ns = ...
 
@@ -15,75 +17,132 @@ local ProfileSummary = {}
 ns.ProfileSummary = ProfileSummary
 
 local BUTTON_HEIGHT = 22
-local FIELDS = { "topText", "capsText", "sourceText" }
+local LINK_HEIGHT = 16
+local FIELDS = { "originText", "roleText", "sourceText" }
 
-local frame, title, editButton, compareButton, compareLine
+local frame, title, bars, link, compareLine, inner
 local lines = {}
+local buttons = {}
+
+local function setColor(region, color)
+    region:SetTextColor(color.r, color.g, color.b)
+end
+
+local function fontString(font, color)
+    local text = frame:CreateFontString(nil, "OVERLAY", font)
+    text:SetJustifyH("LEFT")
+    text:SetWidth(inner)
+    setColor(text, color)
+    return text
+end
 
 local function button(text, onClick)
     local result = ns.Skin.button(frame)
     result:SetText(text)
     result:SetSize(result:GetFontString():GetStringWidth() + 24, BUTTON_HEIGHT)
     result:SetScript("OnClick", onClick)
+    buttons[#buttons + 1] = result
     return result
 end
 
-local function fontString(font, color)
-    local text = frame:CreateFontString(nil, "OVERLAY", font)
-    text:SetJustifyH("LEFT")
-    text:SetTextColor(color.r, color.g, color.b)
-    return text
+local function createLink(onClick)
+    local theme = ns.Theme
+    link = CreateFrame("Button", nil, frame)
+    link:SetHeight(LINK_HEIGHT)
+    link:SetNormalFontObject(theme.fonts.small)
+    link:SetHighlightFontObject(theme.fonts.small)
+    link:SetText(" ")
+    link:GetFontString():SetPoint("LEFT")
+    link:SetScript("OnClick", onClick)
 end
 
-function ProfileSummary.create(parent, onEdit, onCompare)
+function ProfileSummary.create(parent, actions)
     local theme = ns.Theme
+    local pad = theme.spacing.gap
     frame = CreateFrame("Frame", nil, parent)
-    frame:SetSize(parent:GetWidth(), BUTTON_HEIGHT)
-    editButton = button(L.PROFILE_EDIT, function()
-        onEdit()
-    end)
-    editButton:SetPoint("TOPRIGHT")
-    compareButton = button(L.PROFILE_COMPARE, function(self)
-        onCompare(self)
-    end)
-    compareButton:SetPoint("TOPRIGHT", 0, -(BUTTON_HEIGHT + 4))
-    local buttonWidth = math.max(editButton:GetWidth(), compareButton:GetWidth())
-    editButton:SetWidth(buttonWidth)
-    compareButton:SetWidth(buttonWidth)
-    local width = frame:GetWidth() - buttonWidth - theme.spacing.gap
+    frame:SetSize(parent:GetWidth(), 1)
+    ns.Skin.panel(frame, { edges = "full", alpha = 0.5 })
+    inner = frame:GetWidth() - 2 * pad
     title = fontString(theme.fonts.body, theme.colors.title)
-    title:SetWidth(width)
     for i, field in ipairs(FIELDS) do
-        lines[i] = fontString(theme.fonts.small, field == "topText" and theme.colors.text or theme.colors.muted)
-        lines[i]:SetWidth(width)
+        lines[i] = fontString(theme.fonts.small, field == "roleText" and theme.colors.text or theme.colors.muted)
     end
-    compareLine = fontString(theme.fonts.small, theme.colors.instance)
-    compareLine:SetWidth(width)
+    bars = ns.WeightBars.create(frame, inner)
+    createLink(function()
+        actions.toggle()
+    end)
+    compareLine = fontString(theme.fonts.small, theme.colors.muted)
+    button(L.PROFILE_CHANGE, function(self)
+        actions.change(self)
+    end)
+    button(L.PROFILE_CUSTOMIZE, function()
+        actions.customize()
+    end)
+    button(L.PROFILE_COMPARE, function(self)
+        actions.compare(self)
+    end)
     return frame
 end
 
-function ProfileSummary.render(summary, compareText)
-    local gap = ns.Theme.spacing.gap / 2
-    title:SetText(summary.title)
-    title:ClearAllPoints()
-    title:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -4)
-    local y = 4 + title:GetStringHeight()
+-- Place region sous le curseur y (pixels depuis le haut du cadre) ; renvoie le nouveau y.
+local function place(region, y, height)
+    local pad = ns.Theme.spacing.gap
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, -y)
+    return y + height
+end
+
+local function placeButtons(y, editable)
+    local gap = ns.Theme.spacing.gap
+    local x = 0
+    buttons[2]:SetShown(editable)
+    for _, item in ipairs(buttons) do
+        if item:IsShown() then
+            local width = item:GetWidth()
+            if x > 0 and x + width > inner then
+                x, y = 0, y + BUTTON_HEIGHT + gap
+            end
+            item:ClearAllPoints()
+            item:SetPoint("TOPLEFT", frame, "TOPLEFT", gap + x, -y)
+            x = x + width + gap
+        end
+    end
+    return y + BUTTON_HEIGHT
+end
+
+function ProfileSummary.render(card, expanded)
+    local theme = ns.Theme
+    local gap = theme.spacing.gap
+    local half = gap / 2
+    title:SetText(card.title)
+    local y = place(title, gap, title:GetStringHeight())
     for i, field in ipairs(FIELDS) do
-        local line, text = lines[i], summary[field]
+        local line, text = lines[i], card[field]
         line:SetShown(text ~= "")
         if text ~= "" then
             line:SetText(text)
-            line:ClearAllPoints()
-            line:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(y + gap))
-            y = y + gap + line:GetStringHeight()
+            y = place(line, y + half, line:GetStringHeight())
         end
     end
-    compareLine:SetText(compareText or "")
-    compareLine:ClearAllPoints()
-    compareLine:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(y + gap))
-    y = y + gap + compareLine:GetStringHeight()
-    editButton:SetShown(summary.editable)
-    local height = math.max(y, 2 * BUTTON_HEIGHT + 4)
-    frame:SetHeight(height)
-    return height
+    local rows = expanded and card.allBars or card.bars
+    bars:SetShown(#rows > 0)
+    if #rows > 0 then
+        y = place(bars, y + gap, ns.WeightBars.render(rows))
+    end
+    link:SetShown(card.more > 0)
+    if card.more > 0 then
+        link:SetText(expanded and card.lessText or card.moreText)
+        setColor(link:GetFontString(), theme.colors.instance)
+        link:SetWidth(link:GetFontString():GetStringWidth() + 4)
+        y = place(link, y + half, LINK_HEIGHT)
+    end
+    compareLine:SetShown(card.compareText ~= "")
+    if card.compareText ~= "" then
+        compareLine:SetText(card.compareText)
+        setColor(compareLine, card.compared and theme.colors.instance or theme.colors.muted)
+        y = place(compareLine, y + gap, compareLine:GetStringHeight())
+    end
+    y = placeButtons(y + gap, card.editable) + gap
+    frame:SetHeight(y)
+    return y
 end
