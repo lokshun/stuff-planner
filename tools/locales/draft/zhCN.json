@@ -500,5 +500,8 @@
   "STAT_RANGED_DPS": "每秒伤害（远程）",
   "GEAR_PAIR_WITH": "搭配%s",
   "STAT_EXPERTISE": "精准",
-  "STAT_ARMOR_PEN": "护甲穿透"
+  "STAT_ARMOR_PEN": "护甲穿透",
+  "TOOLTIP_MARGINAL": "~ 相当",
+  "OPTION_SCORING_MINPCT": "提升阈值",
+  "OPTION_SCORING_MINPCT_TIP": "低于被替换物品评分该比例（且低于半分）的提升视为相当，不作为提升推荐。"
 }

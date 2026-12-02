@@ -500,5 +500,8 @@
   "STAT_RANGED_DPS": "초당 공격력 (원거리)",
   "GEAR_PAIR_WITH": "%s와(과) 함께",
   "STAT_EXPERTISE": "숙련",
-  "STAT_ARMOR_PEN": "방어구 관통"
+  "STAT_ARMOR_PEN": "방어구 관통",
+  "TOOLTIP_MARGINAL": "~ 비슷함",
+  "OPTION_SCORING_MINPCT": "향상 기준",
+  "OPTION_SCORING_MINPCT_TIP": "교체되는 아이템 점수의 이 비율(및 0.5점) 미만의 이득은 비슷한 것으로 보고 향상으로 제안하지 않습니다."
 }

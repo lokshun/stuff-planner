@@ -501,5 +501,8 @@
   "STAT_RANGED_DPS": "Schaden pro Sekunde (Distanz)",
   "GEAR_PAIR_WITH": "mit %s",
   "STAT_EXPERTISE": "Waffenkunde",
-  "STAT_ARMOR_PEN": "Rüstungsdurchschlag"
+  "STAT_ARMOR_PEN": "Rüstungsdurchschlag",
+  "TOOLTIP_MARGINAL": "~ gleichwertig",
+  "OPTION_SCORING_MINPCT": "Verbesserungsschwelle",
+  "OPTION_SCORING_MINPCT_TIP": "Gewinne unter diesem Anteil der Wertung des ersetzten Gegenstands (und unter einem halben Punkt) gelten als gleichwertig: keine Verbesserung."
 }

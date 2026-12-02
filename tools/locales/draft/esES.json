@@ -501,5 +501,8 @@
   "STAT_RANGED_DPS": "Daño por segundo (a distancia)",
   "GEAR_PAIR_WITH": "con %s",
   "STAT_EXPERTISE": "Pericia",
-  "STAT_ARMOR_PEN": "Penetración de armadura"
+  "STAT_ARMOR_PEN": "Penetración de armadura",
+  "TOOLTIP_MARGINAL": "~ equivalente",
+  "OPTION_SCORING_MINPCT": "Umbral de mejora",
+  "OPTION_SCORING_MINPCT_TIP": "Las mejoras por debajo de esta parte de la puntuación del objeto sustituido (y de medio punto) cuentan como equivalentes: no se proponen."
 }

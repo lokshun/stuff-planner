@@ -3,7 +3,7 @@
 --   ns.OptionsLayout.sections() -> {{title, rows}...} : Fenêtre, Cadre flottant, Sur les objets, Alertes,
 --     Carte et flèche, Parcours, Partage ; chaque réglage de ns.Options une fois.
 --     row = {kind = "checkbox" | "slider" | "choice", key, format? (slider : percent | decimal | integer |
---       yards | points), values? (choice : {{valeur, libellé}...})}
+--       yards | points | share = valeur déjà en %), values? (choice : {{valeur, libellé}...})}
 --       | {kind = "note", text} | {kind = "button", action, label, when?}
 --     action : reload (when = "skinPending" : montré seulement si l'habillage attend un rechargement),
 --       resetPositions, welcome, defaults (dernier bouton, confirmation en deux clics)
@@ -21,7 +21,7 @@ local TIPS = {
     ["window.skin"] = true, ["tooltip.alts"] = true, ["questHint.enabled"] = true, ["hud.lines"] = true,
     ["toast.zone"] = true, ["roll.hint"] = true, ["arrow.arrival"] = true, ["waypoint.preferTomTom"] = true,
     ["planner.calibrate"] = true, ["pins.style"] = true, ["loot.alert"] = true, ["loot.sound"] = true,
-    ["loot.minGain"] = true,
+    ["loot.minGain"] = true, ["scoring.minPct"] = true,
 }
 
 local function suffix(key)
@@ -84,7 +84,9 @@ function OptionsLayout.sections()
             { kind = "choice", key = "arrow.color", values = {
                 { "direction", L.OPTIONS_COLOR_DIRECTION }, { "gold", L.OPTIONS_COLOR_GOLD } } },
         } },
-        { title = L.OPTIONS_SECTION_PLANNER, rows = { check("planner.calibrate") } },
+        { title = L.OPTIONS_SECTION_PLANNER, rows = {
+            check("planner.calibrate"), slider("scoring.minPct", "share"),
+        } },
         { title = L.OPTIONS_SECTION_SHARE, rows = {
             { kind = "note", text = L.OPTIONS_SHARE_NOTE }, check("share.enabled"),
             button("defaults", L.OPTIONS_DEFAULTS),

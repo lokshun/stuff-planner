@@ -15,7 +15,8 @@ ns.AltGain = AltGain
 local EPSILON = 1e-6
 
 local function better(a, b)
-    local pa, pb = a.pct or math.huge, b.pct or math.huge
+    local pa = a.empty and math.huge or a.pct or 0
+    local pb = b.empty and math.huge or b.pct or 0
     if pa ~= pb then
         return pa > pb
     end

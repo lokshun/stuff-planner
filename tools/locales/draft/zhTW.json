@@ -501,5 +501,8 @@
   "STAT_RANGED_DPS": "每秒傷害（遠程）",
   "GEAR_PAIR_WITH": "搭配%s",
   "STAT_EXPERTISE": "熟練",
-  "STAT_ARMOR_PEN": "護甲穿透"
+  "STAT_ARMOR_PEN": "護甲穿透",
+  "TOOLTIP_MARGINAL": "~ 相當",
+  "OPTION_SCORING_MINPCT": "提升門檻",
+  "OPTION_SCORING_MINPCT_TIP": "低於被替換物品評分該比例（且低於半分）的提升視為相當，不作為提升推薦。"
 }

@@ -9,7 +9,7 @@
 --   delta(itemID, player, profile, data) -> {abs, pct, slot} | nil
 --     player = Player.snapshot(), plus equippedStats = {[slot]=stats} facultatif pour les
 --     objets portés absents de la base (sinon comptés vides) ; profile = {weights, caps} ;
---     data = façade DataProvider. pct = abs / score retiré * 100, nil si ce score vaut 0.
+--     data = façade DataProvider. Seuil, marginal, pct (sur le total porté), empty : ns.Threshold.apply.
 --     nil : objet inconnu, sans emplacement, non équipable (Proficiency, classMask).
 --     Anneaux, bijoux : emplacement vide d'abord, sinon le plus faible. Deux-mains : comparée
 --     à main droite + main gauche ; arme ou main gauche face à une deux-mains : comparée à elle.
@@ -27,7 +27,8 @@
 --     cache par (key, empreinte) si key est donnée, aucun sinon.
 --     player.equippedTypes = {[slot]=InventoryType} facultatif : objets portés hors base (deux-mains).
 --   profile.fallback = {weights, caps} facultatif (profil personnalisé : poids par défaut de la classe) : si
---     abs <= 0, delta.fallback = gain selon ces poids quand il est > 0 (mêmes options d'emplacement).
+--     abs <= 0 (hors marginal), delta.fallback = gain selon ces poids s'il est > 0 (mêmes emplacements).
+--   setMinPct(value) -> Threshold.set (réglage scoring.minPct) ; cache vidé si le seuil change.
 --   fallbackOf(delta) -> {abs = delta.fallback, slot, fallback = true} | nil (gain > 0 ou sans repli)
 --   invalidate() -> vide le cache et les empreintes (instantané ou profil modifié sur place).
 --   dependsOn(itemID, data) -> {slot...} : emplacements portés dont dépend delta (anneaux,
@@ -167,18 +168,18 @@ end
 
 local function result(abs, before, option)
     local partner = option.partner and option.partner.itemID
-    return { abs = abs, pct = before ~= 0 and abs / before * 100 or nil, slot = option.slot, partner = partner }
+    return { abs = abs, slot = option.slot, partner = partner }, before
 end
 
 local function bestOf(options, stats, player, profile, data)
-    local best
+    local best, bestBefore
     for _, option in ipairs(options) do
         local abs, before = compare(stats, option, player, profile, data)
         if not best or abs > best.abs then
-            best = result(abs, before, option)
+            best, bestBefore = result(abs, before, option)
         end
     end
-    return best
+    return best, bestBefore
 end
 
 local function pairedOptions(itemID, slots, player)
@@ -222,8 +223,11 @@ local function compute(itemID, fields, player, profile, data)
     else
         options = { { slot = slots[1], removed = { slots[1] } } }
     end
-    local best = bestOf(options, fields.stats, player, profile, data)
-    if best and best.abs <= 0 and profile.fallback then
+    local best, before = bestOf(options, fields.stats, player, profile, data)
+    if best and ns.Threshold then
+        ns.Threshold.apply(best, before, player, profile, data)
+    end
+    if best and best.abs <= 0 and not best.marginal and profile.fallback then
         local other = bestOf(options, fields.stats, player, profile.fallback, data)
         best.fallback = other and other.abs > 0 and other.abs or nil
     end
@@ -264,6 +268,15 @@ end
 function Scoring.invalidate()
     cache = {}
     prints = setmetatable({}, WEAK_KEYS)
+    if ns.Threshold then
+        ns.Threshold.reset()
+    end
+end
+
+function Scoring.setMinPct(value)
+    if ns.Threshold.set(value) then
+        Scoring.invalidate()
+    end
 end
 
 function Scoring.dependsOn(itemID, data)

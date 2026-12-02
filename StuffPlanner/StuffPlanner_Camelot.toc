@@ -80,6 +80,7 @@ Engine\WeaponDps.lua
 Engine\WeaponPair.lua
 Engine\Scoring.lua
 Engine\Totals.lua
+Engine\Threshold.lua
 Engine\Chains.lua
 Engine\QuestStart.lua
 Engine\FollowSteps.lua

@@ -27,6 +27,11 @@ local function percent(value)
     return L.OPTIONS_PERCENT:format(ns.Format.number(value * 100))
 end
 
+-- Valeur déjà en % (seuil d'amélioration) : « 1 % », « 0,5 % ».
+local function share(value)
+    return L.OPTIONS_PERCENT:format(ns.Format.number(value, nil, value == math.floor(value) and 0 or 1))
+end
+
 local function decimal(value)
     return ns.Format.number(value, nil, 2)
 end
@@ -44,7 +49,8 @@ local function points(value)
     return value > 0 and ns.Format.points(value) or L.LOOT_MIN_GAIN_ANY
 end
 
-local FORMATS = { percent = percent, decimal = decimal, integer = integer, yards = yards, points = points }
+local FORMATS = { percent = percent, decimal = decimal, integer = integer, yards = yards, points = points,
+    share = share }
 local CONDITIONS = {
     skinPending = function()
         return ns.Skin.pending()

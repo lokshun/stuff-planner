@@ -13,7 +13,8 @@
 --     l'est. SP_SECONDARY_CHANGED : oublié, puis SP_RESULTS_UPDATED (hors calcul en cours).
 -- SP_PLAYER_CHANGED : nouvel instantané, seuls les objets touchés sont oubliés (Recompute) ;
 -- SP_PROFILE_CHANGED, SP_DATA_READY, SP_ITEMS_CONFIRMED (stats lues en jeu), SP_QUEST_OBSERVED
--- (récompenses observées) : tout est oublié.
+-- (récompenses observées) : tout est oublié. Seuil d'amélioration (Scoring.setMinPct) : réglage scoring.minPct
+-- lu à SP_DATA_READY ; changé (SP_OPTION_CHANGED) : posé puis tout est oublié.
 -- Puis calcul des récompenses de la zone et des voisines (Data.neighbors) par coroutine,
 -- Loader.SLICE_MS par image, en pause en combat ; enfin SP_RESULTS_UPDATED,
 -- émis tout de suite quand rien n'est calculable.
@@ -150,7 +151,16 @@ ns:On("SP_PLAYER_CHANGED", function()
     ns:RunOutOfCombat(start)
 end)
 ns:On("SP_PROFILE_CHANGED", restart)
-ns:On("SP_DATA_READY", restart)
+ns:On("SP_DATA_READY", function()
+    ns.Scoring.setMinPct(ns.Options.get("scoring.minPct"))
+    restart()
+end)
+ns:On("SP_OPTION_CHANGED", function(key, value)
+    if key == "scoring.minPct" then
+        ns.Scoring.setMinPct(value)
+        restart()
+    end
+end)
 ns:On("SP_ITEMS_CONFIRMED", restart)
 ns:On("SP_QUEST_OBSERVED", restart)
 ns:On("SP_SECONDARY_CHANGED", function()
