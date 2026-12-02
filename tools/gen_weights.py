@@ -66,8 +66,12 @@ WOWSIMS_STATS = {
     "StatShadowResistance": "RES_SHADOW",
     "StatArcaneResistance": "RES_ARCANE",
     "PseudoStatMainHandDps": "DPS",
-    "PseudoStatRangedDps": "DPS",
+    "PseudoStatOffHandDps": "OH_DPS",
+    "PseudoStatRangedDps": "RANGED_DPS",
 }
+
+# Poids nuls gardés : sans eux, Scoring reprend le poids de DPS (Engine/WeaponDps.lua).
+KEEP_ZERO = {"OH_DPS", "RANGED_DPS"}
 
 HEADER = """-- Généré par tools/gen_weights.py depuis tools/weights_input/ : ne pas modifier à la main.
 -- CONTRAT
@@ -118,7 +122,7 @@ def normalize(raw, stat_keys):
             raise ValueError(f"{profile_id} : {sources[key]} et {name} donnent tous deux {key}")
         sources[key] = name
         weight = round(ep / reference, DECIMALS)
-        if weight != 0:
+        if weight != 0 or key in KEEP_ZERO:
             weights[key] = weight
     for key in raw["caps"]:
         if key not in stat_keys:

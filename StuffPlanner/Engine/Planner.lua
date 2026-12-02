@@ -140,7 +140,7 @@ local function evaluateReference(candidate, delta, player, profile, data, opts, 
     if not level or (opts.maxLevel and level > opts.maxLevel) then
         return nil
     end
-    local score = ns.Scoring.score(item.stats, profile.weights)
+    local score = ns.Scoring.score(ns.Scoring.slotStats(item.stats, delta.slot), profile.weights)
     if score <= 0 then
         return nil
     end

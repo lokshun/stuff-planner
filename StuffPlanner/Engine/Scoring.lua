@@ -29,6 +29,8 @@
 --   invalidate() -> vide le cache et les empreintes (instantané ou profil modifié sur place).
 --   dependsOn(itemID, data) -> {slot...} : emplacements portés dont dépend delta (anneaux,
 --     bijoux : les deux ; armes, boucliers, mains gauches : 16 et 17) ; {} si inconnu.
+--   slotStats(stats, slot) -> stats où DPS prend la clé de l'emplacement (ns.WeaponDps s'il est chargé) ;
+--     delta compare objet et objets retirés ainsi, poids absent d'OH_DPS / RANGED_DPS : celui de DPS.
 --   PLAYER_TOTALS = {[clé]=champ de l'instantané} : totaux du joueur pris en base des plafonds (toucher)
 --   hasClass, hasRace : alias de ns.Masks (Engine/Masks.lua) ; faisabilité d'une quête : ns.Feasible.
 
@@ -55,8 +57,6 @@ local PAIRED = { [11] = true, [12] = true }
 -- Classe -> niveau d'apprentissage de la double arme (Classic).
 local DUAL_WIELD = { ROGUE = 10, WARRIOR = 20, HUNTER = 20 }
 
-
-
 -- Totaux du joueur connus par l'instantané, pour les plafonds.
 local PLAYER_TOTALS = { HIT = "meleeHit", SPELL_HIT = "spellHit", AVOID_CRIT = "avoidCrit" }
 Scoring.PLAYER_TOTALS = PLAYER_TOTALS
@@ -72,6 +72,7 @@ function Scoring.score(stats, weights, ctx)
     stats = ns.StatValue and ns.StatValue.withDerived(stats) or stats
     for key, value in pairs(stats or {}) do
         local weight = ns.SpellWeights and ns.SpellWeights.weight(weights, key) or weights[key]
+        weight = weight or (ns.WeaponDps and ns.WeaponDps.weight(weights, key))
         if weight then
             local cap = caps[key]
             if cap then
@@ -110,6 +111,10 @@ local function fingerprint(profile)
     return fallback and (ownPrint(profile) .. "#" .. ownPrint(fallback)) or ownPrint(profile)
 end
 
+function Scoring.slotStats(stats, slot)
+    return ns.WeaponDps and ns.WeaponDps.slotStats(stats, slot) or stats
+end
+
 Scoring.hasClass = ns.Masks.hasClass
 Scoring.hasRace = ns.Masks.hasRace
 
@@ -134,11 +139,12 @@ local function sum(list)
 end
 
 -- Compare l'objet aux emplacements retirés ; renvoie abs, score retiré.
-local function compare(stats, removedSlots, player, profile, data)
+local function compare(stats, option, player, profile, data)
     local removed = {}
-    for _, slot in ipairs(removedSlots) do
-        removed[#removed + 1] = equippedStats(slot, player, data)
+    for _, slot in ipairs(option.removed) do
+        removed[#removed + 1] = Scoring.slotStats(equippedStats(slot, player, data), slot)
     end
+    stats = Scoring.slotStats(stats, option.slot)
     local removedStats = sum(removed)
     local removedAll = ns.StatValue and ns.StatValue.withDerived(removedStats) or removedStats
     local base = {}
@@ -157,7 +163,7 @@ end
 local function bestOf(options, stats, player, profile, data)
     local best
     for _, option in ipairs(options) do
-        local abs, before = compare(stats, option.removed, player, profile, data)
+        local abs, before = compare(stats, option, player, profile, data)
         if not best or abs > best.abs then
             best = result(abs, before, option.slot)
         end

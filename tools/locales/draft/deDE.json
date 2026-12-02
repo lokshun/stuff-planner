@@ -495,5 +495,7 @@
   "LOOT_MIN_GAIN_ANY": "jede Verbesserung",
   "OPTION_LOOT_ALERT_TIP": "Gegenstand der Zielliste oder Verbesserung im Beutefenster (Boss, Trash, Welt), bei einem Gruppenwurf oder unter den Belohnungen einer Quest, die Ihr abgebt.",
   "OPTION_LOOT_SOUND_TIP": "Schlachtzugswarnton, auch im Kampf, für dieselben Gegenstände wie das Banner.",
-  "OPTION_LOOT_MINGAIN_TIP": "Kleinere Verbesserungen (in Wertungspunkten) werden nicht gemeldet. Gegenstände der Zielliste immer."
+  "OPTION_LOOT_MINGAIN_TIP": "Kleinere Verbesserungen (in Wertungspunkten) werden nicht gemeldet. Gegenstände der Zielliste immer.",
+  "STAT_OH_DPS": "Schaden pro Sekunde (Schildhand)",
+  "STAT_RANGED_DPS": "Schaden pro Sekunde (Distanz)"
 }

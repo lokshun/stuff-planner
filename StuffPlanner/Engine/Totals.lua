@@ -5,6 +5,7 @@
 --     stats d'un emplacement : player.equippedStats[slot], sinon data.item(itemID).stats, sinon vides ;
 --     plafonds (profile.caps) sur la somme des objets, la part hors équipement des totaux du joueur
 --     (Scoring.PLAYER_TOTALS : toucher, critiques subis) comptée d'abord ; bySlot sans plafond. Sans profil : 0, {}.
+--     DPS d'arme renommé par emplacement (Scoring.slotStats).
 
 local _, ns = ...
 
@@ -27,7 +28,7 @@ function Totals.equipped(player, profile, data)
     end
     local sum = {}
     for slot, itemID in pairs(player.equipped or {}) do
-        local stats = slotStats(slot, itemID, player, data)
+        local stats = ns.Scoring.slotStats(slotStats(slot, itemID, player, data), slot)
         bySlot[slot] = ns.Scoring.score(stats, profile.weights)
         for key, value in pairs(stats) do
             sum[key] = (sum[key] or 0) + value

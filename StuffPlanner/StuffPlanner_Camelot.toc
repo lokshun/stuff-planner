@@ -76,6 +76,7 @@ Engine\Feasible.lua
 Engine\ItemLink.lua
 Data\LiveItem.lua
 Engine\SpellWeights.lua
+Engine\WeaponDps.lua
 Engine\Scoring.lua
 Engine\Totals.lua
 Engine\Chains.lua

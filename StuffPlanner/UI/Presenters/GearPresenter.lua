@@ -123,23 +123,23 @@ local function raidUpgrades(entries, route, data)
     return best
 end
 
-local function scoreText(stats, profile)
+local function scoreText(stats, profile, slot)
     if not profile then
         return ""
     elseif not stats then
         return "?"
     end
-    local score = ns.Scoring.score(stats, profile.weights)
+    local score = ns.Scoring.score(ns.Scoring.slotStats(stats, slot), profile.weights)
     return ns.Format.number(score, nil, math.abs(score) < 1 and 2 or 1)
 end
 
 -- « score 4.0 » de l'objet proposé ; nil sans profil ou stats inconnues.
-local function itemScoreText(itemID, profile, data)
+local function itemScoreText(itemID, profile, data, slot)
     local item = profile and itemID and data.item(itemID)
     if not (item and item.stats) then
         return nil
     end
-    return L.GEAR_SCORE:format(scoreText(item.stats, profile))
+    return L.GEAR_SCORE:format(scoreText(item.stats, profile, slot))
 end
 
 local function wornText(row)
@@ -167,7 +167,7 @@ local function present(slot, slotName, player, profile, data, read)
     row.quality = (item and item.quality) or (read and read.quality)
     row.nameColor = ns.Theme.quality(row.quality)
     row.estimated = ns.RowPresenter.estimated(itemID, item)
-    row.scoreText = scoreText((read and read.stats) or (item and item.stats), profile)
+    row.scoreText = scoreText((read and read.stats) or (item and item.stats), profile, slot)
     return row
 end
 
@@ -231,8 +231,8 @@ function GearPresenter.build(player, profile, data, entries, worn, route, routeA
         describe(row)
         describeRaid(row, raids[slot[1]])
         row.wornText = wornText(row)
-        row.upgradeScoreText = row.upgrade and itemScoreText(row.upgrade.itemID, profile, data)
-        row.raidScoreText = row.raid and itemScoreText(row.raid.itemID, profile, data)
+        row.upgradeScoreText = row.upgrade and itemScoreText(row.upgrade.itemID, profile, data, row.slot)
+        row.raidScoreText = row.raid and itemScoreText(row.raid.itemID, profile, data, row.slot)
         rows[i] = row
     end
     return rows

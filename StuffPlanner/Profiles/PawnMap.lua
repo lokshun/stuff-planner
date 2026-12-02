@@ -5,8 +5,9 @@
 --   ns.PawnMap.convert(values) -> weights, ignored
 --     values = {[statPawn] = nombre} ; weights = {[KEY] = poids non nul}, arrondi à 6 décimales ;
 --     plusieurs stats Pawn vers une clé : additionnées (SPELL_POWER = SpellDamage + Healing + SpellPower,
---     RES_<école> = <École>Resist + AllResist) ; DPS = Dps + le plus fort de MeleeDps, RangedDps, MainHandDps,
---     OffHandDps, OneHandDps, TwoHandDps ;
+--     RES_<école> = <École>Resist + AllResist) ; DPS = Dps + le plus fort de MeleeDps, MainHandDps,
+--     OneHandDps, TwoHandDps ; OH_DPS = Dps + OffHandDps, RANGED_DPS = Dps + RangedDps, seulement si la
+--     stat Pawn est présente, gardés même nuls (sinon Scoring reprend le poids de DPS) ;
 --     ignored = stats Pawn non reprises à valeur non nulle, triées (Class et Spec jamais listées)
 --   ns.PawnMap.SKIPPED -> {Class = true, Spec = true} : clés d'identité de l'échelle, pas des stats
 
@@ -35,17 +36,10 @@ local SUM = {
     Dps = { "DPS" },
 }
 
-local WEAPON_DPS = { "MeleeDps", "RangedDps", "MainHandDps", "OffHandDps", "OneHandDps", "TwoHandDps" }
+local WEAPON_DPS = { MeleeDps = true, MainHandDps = true, OneHandDps = true, TwoHandDps = true }
+local SLOT_DPS = { OffHandDps = "OH_DPS", RangedDps = "RANGED_DPS" }
+local KEEP_ZERO = { OH_DPS = true, RANGED_DPS = true }
 local ROUND = 1e6
-
-local function isWeaponDps(stat)
-    for _, name in ipairs(WEAPON_DPS) do
-        if name == stat then
-            return true
-        end
-    end
-    return false
-end
 
 function PawnMap.convert(values)
     local sums, ignored, weaponDps = {}, {}, nil
@@ -55,8 +49,10 @@ function PawnMap.convert(values)
             for _, key in ipairs(keys) do
                 sums[key] = (sums[key] or 0) + value
             end
-        elseif isWeaponDps(stat) then
+        elseif WEAPON_DPS[stat] then
             weaponDps = math.max(weaponDps or value, value)
+        elseif SLOT_DPS[stat] then
+            sums[SLOT_DPS[stat]] = (sums[SLOT_DPS[stat]] or 0) + value
         elseif not PawnMap.SKIPPED[stat] and value ~= 0 then
             ignored[#ignored + 1] = stat
         end
@@ -64,10 +60,15 @@ function PawnMap.convert(values)
     if weaponDps then
         sums.DPS = (sums.DPS or 0) + weaponDps
     end
+    for _, key in pairs(SLOT_DPS) do
+        if sums[key] then
+            sums[key] = sums[key] + (values.Dps or 0)
+        end
+    end
     local weights = {}
     for key, value in pairs(sums) do
         local rounded = math.floor(value * ROUND + 0.5) / ROUND
-        if rounded ~= 0 then
+        if rounded ~= 0 or KEEP_ZERO[key] then
             weights[key] = rounded
         end
     end

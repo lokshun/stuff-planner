@@ -494,5 +494,7 @@
   "LOOT_MIN_GAIN_ANY": "任何提升",
   "OPTION_LOOT_ALERT_TIP": "拾取窗口（首领、小怪、野外）、队伍掷骰或交任务奖励中的目标清单物品或提升物品。",
   "OPTION_LOOT_SOUND_TIP": "团队警告音效，战斗中也会播放，适用于与横幅相同的物品。",
-  "OPTION_LOOT_MINGAIN_TIP": "较小的提升（按评分）不会提示。目标清单物品始终提示。"
+  "OPTION_LOOT_MINGAIN_TIP": "较小的提升（按评分）不会提示。目标清单物品始终提示。",
+  "STAT_OH_DPS": "每秒伤害（副手）",
+  "STAT_RANGED_DPS": "每秒伤害（远程）"
 }
