@@ -6,6 +6,7 @@ Source : ui/specs/**/presets.ts à la révision REVISION, mis en cache dans tool
     alias `const A = B;` de tous les textes ; preset non résolu omis
   convert(ep, rôle) -> (ep au format de gen_weights, stats ignorées triées) ; rôle dans ROLES ;
     EP négatif (bruit de simulation) ignoré ; DPS de main gauche ou à distance nul gardé (pas de repli) ;
+    DPS de mêlée sans DPS à distance : distance = 0 (arme à distance sans dégâts utiles hors chasseur) ;
     ratings Forever -> EP par % (RATING_PER_PERCENT) ; un seul rating de toucher et de critique sur
     Forever, rangé en HIT/CRIT par la base : les rôles à sorts pondèrent aussi SPELL_HIT/SPELL_CRIT ;
     puissance des sorts = dégâts + soins (les objets « dégâts et soins » servent aux deux)
@@ -172,6 +173,8 @@ def convert(raw, role):
                 add("StatSpellPower", value)
         else:
             ignored.append(name)
+    if "PseudoStatMainHandDps" in ep:
+        ep.setdefault("PseudoStatRangedDps", 0.0)
     return {k: v for k, v in ep.items() if v != 0 or k in KEEP_ZERO}, sorted(ignored)
 
 

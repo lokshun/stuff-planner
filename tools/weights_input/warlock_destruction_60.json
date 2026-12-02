@@ -1,7 +1,7 @@
 {
     "class": "WARLOCK",
     "spec": "DESTRUCTION",
-    "source": "Provisoire : recalé sur WoWSims (Ombre, Équilibre, Élémentaire)",
+    "source": "Provisoire : WoWSims (Ombre, Équilibre, Élémentaire) et guides Forever",
     "date": "2026-12-02",
     "version": "provisoire-2",
     "reference": "StatSpellPower",
@@ -17,7 +17,7 @@
         "StatSpirit": 0.05,
         "StatMP5": 0.4,
         "StatStamina": 0.1,
-        "StatSpellPenetration": 0.3,
+        "StatSpellPenetration": 1.1,
         "StatShadowPower": 1.0,
         "StatFirePower": 0.3,
         "StatMeleeHaste": 10.0

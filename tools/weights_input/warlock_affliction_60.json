@@ -1,7 +1,7 @@
 {
     "class": "WARLOCK",
     "spec": "AFFLICTION",
-    "source": "Provisoire : recalé sur WoWSims (Ombre, Équilibre, Élémentaire)",
+    "source": "Provisoire : WoWSims (Ombre, Équilibre, Élémentaire) et guides Forever",
     "date": "2026-12-02",
     "version": "provisoire-2",
     "reference": "StatSpellPower",
@@ -10,16 +10,16 @@
         "StatSpellPower": 1.0,
         "StatSpellDamage": 1.0,
         "StatSpellHit": 12.0,
-        "StatSpellCrit": 5.0,
+        "StatSpellCrit": 7.0,
         "StatMeleeHit": 12.0,
-        "StatMeleeCrit": 5.0,
+        "StatMeleeCrit": 7.0,
         "StatIntellect": 0.25,
         "StatSpirit": 0.05,
         "StatMP5": 0.4,
         "StatStamina": 0.1,
-        "StatSpellPenetration": 0.3,
+        "StatSpellPenetration": 1.2,
         "StatShadowPower": 1.0,
-        "StatMeleeHaste": 8.0
+        "StatMeleeHaste": 5.0
     },
     "caps": {
         "HIT": 17,

@@ -1,7 +1,7 @@
 {
     "class": "MAGE",
     "spec": "FROST",
-    "source": "Provisoire : recalé sur WoWSims (Ombre, Équilibre, Élémentaire)",
+    "source": "Provisoire : WoWSims (Ombre, Équilibre, Élémentaire) et guides Forever",
     "date": "2026-12-02",
     "version": "provisoire-2",
     "reference": "StatSpellPower",
@@ -17,7 +17,7 @@
         "StatSpirit": 0.1,
         "StatMP5": 0.6,
         "StatStamina": 0.1,
-        "StatSpellPenetration": 0.3,
+        "StatSpellPenetration": 0.6,
         "StatFrostPower": 1.0,
         "StatMeleeHaste": 10.0
     },

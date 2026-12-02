@@ -19,7 +19,8 @@
         "StatIntellect": 0.4,
         "StatMP5": 0.6,
         "StatSpellPower": 0.5,
-        "StatHolyPower": 0.5
+        "StatHolyPower": 0.5,
+        "PseudoStatRangedDps": 0.0
     },
     "caps": {
         "HIT": 5

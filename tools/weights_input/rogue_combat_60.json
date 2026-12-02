@@ -18,7 +18,8 @@
         "StatMeleeHit": 24.2,
         "StatSpellPenetration": 0.19,
         "StatStamina": 0.01,
-        "StatStrength": 1.1
+        "StatStrength": 1.1,
+        "PseudoStatRangedDps": 0.0
     },
     "caps": {
         "HIT": 8,

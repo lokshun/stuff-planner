@@ -18,7 +18,8 @@
         "StatIntellect": 0.0512,
         "StatMP5": 0.0717,
         "StatSpirit": 0.0214,
-        "StatStrength": 0.5977
+        "StatStrength": 0.5977,
+        "PseudoStatRangedDps": 0.0
     },
     "caps": {
         "HIT": 8,

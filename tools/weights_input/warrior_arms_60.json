@@ -16,7 +16,8 @@
         "StatExpertise": 15.7,
         "StatMeleeHaste": 12.9,
         "StatMeleeHit": 50.3,
-        "StatStrength": 2.2
+        "StatStrength": 2.2,
+        "PseudoStatRangedDps": 0.0
     },
     "caps": {
         "HIT": 8,

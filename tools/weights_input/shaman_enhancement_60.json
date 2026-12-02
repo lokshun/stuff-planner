@@ -21,7 +21,8 @@
         "StatSpellDamage": 1.27,
         "StatSpellPower": 1.27,
         "StatSpellPenetration": 2.52,
-        "StatStrength": 2.2
+        "StatStrength": 2.2,
+        "PseudoStatRangedDps": 0.0
     },
     "caps": {
         "HIT": 8,

@@ -1,7 +1,7 @@
 {
     "class": "SHAMAN",
     "spec": "RESTORATION",
-    "source": "Provisoire : recalé sur WoWSims (prêtre Sacré)",
+    "source": "Provisoire : WoWSims (prêtre Sacré) et guides Forever",
     "date": "2026-12-02",
     "version": "provisoire-2",
     "reference": "StatHealingPower",
@@ -12,10 +12,10 @@
         "StatIntellect": 0.6,
         "StatSpirit": 0.15,
         "StatMP5": 2.0,
-        "StatSpellCrit": 5.0,
-        "StatMeleeCrit": 5.0,
+        "StatSpellCrit": 7.0,
+        "StatMeleeCrit": 7.0,
         "StatStamina": 0.1,
-        "StatMeleeHaste": 5.0
+        "StatMeleeHaste": 6.0
     },
     "caps": {}
 }

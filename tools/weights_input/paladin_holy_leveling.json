@@ -19,7 +19,8 @@
         "StatIntellect": 0.6,
         "StatMP5": 0.6,
         "StatSpellPower": 0.4,
-        "StatHealingPower": 0.3
+        "StatHealingPower": 0.3,
+        "PseudoStatRangedDps": 0.0
     },
     "caps": {
         "HIT": 5

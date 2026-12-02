@@ -17,7 +17,8 @@
         "StatArmor": 0.03,
         "PseudoStatMainHandDps": 15.0,
         "StatIntellect": 0.3,
-        "StatMP5": 0.4
+        "StatMP5": 0.4,
+        "PseudoStatRangedDps": 0.0
     },
     "caps": {
         "HIT": 5
