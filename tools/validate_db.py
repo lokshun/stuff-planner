@@ -7,7 +7,7 @@ Bloquant : doublons, origine sans cible, prérequis négatif ou sur soi-même, n
 formées (paires d'entiers, quêtes liées > 0 et ≠ soi, maxLevel ≥ 1), quête d'événement restante, niveaux
 d'instance inversés, boss en double dans l'ordre, donneur ou PNJ de rendu absent de `npcs`, position ou lieu d'objectif hors de [0, 1],
 départ de quête mal formé (startKind hors schema.START_KINDS, startX et startY ensemble, dans [0, 1], avec startMap). Le reste signale des manques connus des sources, sans arrêter la construction
-(dont les reliques sans `effectStats` : tools/effect_values.json à compléter).
+(dont les reliques à `effect` sans `effectStats` : tools/effect_values.json à compléter).
 """
 
 from collections import Counter
@@ -139,7 +139,7 @@ def _item_checks(tables):
         i["id"] for i in items if i["confidence"] == ESTIMATED_CONFIDENCE
     ]
     yield "reliques sans valeur d'effet", False, [
-        i["id"] for i in items if i.get("slot") == RELIC_SLOT and not i.get("effectStats")
+        i["id"] for i in items if i.get("slot") == RELIC_SLOT and i.get("effect") and not i.get("effectStats")
     ]
 
 
