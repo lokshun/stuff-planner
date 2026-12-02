@@ -9,8 +9,10 @@
 --   ns.Profiles.set(profileID | nil) -> bool ; choix manuel gardé dans StuffPlannerCharDB.profiles.manual,
 --     conservé au niveau 60 et au rechargement ; nil revient au choix automatique ; false si inconnu
 --     ou d'une autre classe (rien ne change)
--- Choix automatique : première spé de la classe (ordre alphabétique), phase « 60 » dès le niveau 60,
--- « leveling » avant ; l'autre phase si celle-ci manque. Manuel disparu : automatique.
+--   ns.Profiles.automaticReason() -> « talents » | « default » | nil (classe sans profil)
+-- Choix automatique (Profiles/AutoChoice.lua) : spé la plus investie dans les talents (Compat.TalentSpec) si
+-- elle a un profil, sinon première spé de la classe (ordre alphabétique) ; phase « 60 » dès le niveau 60,
+-- « leveling » avant. Manuel disparu : automatique. Talents relus sur Compat.HookTalentUpdates (hors combat).
 -- Profil « leveling » : LevelScale.profile(leveling, profil 60 de la spé, niveau) s'il est chargé (table par niveau).
 -- Profils personnalisés (ns.Customs, StuffPlannerCharDB.profiles.customs ; ancien `custom` repris) :
 --   isCustom(id) ; profil construit {id, spec = "CUSTOM", name?, source = « priorities » (order) | « import »,
@@ -29,7 +31,8 @@
 --   classe) ; SP_SECONDARY_CHANGED(profileID | nil) émis si le secondaire change (setSecondary, ou deleteCustom
 --   de ce profil).
 -- SP_PROFILE_CHANGED(profileID) émis une fois par changement réel (set, saveCustom, deleteCustom, ou
--- SP_PLAYER_CHANGED qui franchit le niveau 60) ; le premier calcul est silencieux. Abonné : Scoring.invalidate().
+-- SP_PLAYER_CHANGED qui franchit le niveau 60, changement de talents) ; le premier calcul est silencieux.
+-- Abonné : Scoring.invalidate().
 
 local _, ns = ...
 
@@ -37,7 +40,6 @@ local Profiles = {}
 ns.Profiles = Profiles
 
 local CUSTOM_SPEC = "CUSTOM"
-local MAX_LEVEL = 60
 local current
 local built = setmetatable({}, { __mode = "k" }) -- entrée sauvegardée -> profil construit
 
@@ -128,23 +130,15 @@ function Profiles.available()
     return ids
 end
 
+-- Spé lue dans les talents, relue à chaque refresh (talents, SP_PLAYER_CHANGED) ; false = pas encore lue.
+local talentSpec = false
+
 local function automatic(ids)
-    local first = defaults()[ids[1]]
-    if not first then
-        return nil
+    if talentSpec == false then
+        local compat = ns.Compat
+        talentSpec = compat and compat.TalentSpec and compat.TalentSpec(playerClass()) or nil
     end
-    local wanted = (UnitLevel("player") or 0) >= MAX_LEVEL and "60" or "leveling"
-    local fallback
-    for _, id in ipairs(ids) do
-        local profile = defaults()[id]
-        if profile and profile.spec == first.spec then
-            if profile.phase == wanted then
-                return id
-            end
-            fallback = fallback or id
-        end
-    end
-    return fallback
+    return ns.AutoChoice.pick(ids, defaults(), UnitLevel("player"), talentSpec)
 end
 
 local function contains(ids, wanted)
@@ -175,7 +169,12 @@ function Profiles.baseID()
 end
 
 function Profiles.automaticID()
-    return automatic(Profiles.available())
+    return (automatic(Profiles.available()))
+end
+
+function Profiles.automaticReason()
+    local id, reason = automatic(Profiles.available())
+    return id and reason or nil
 end
 
 function Profiles.get(id)
@@ -204,6 +203,7 @@ function Profiles.active()
 end
 
 local function refresh()
+    talentSpec = false
     local known = current
     local id = resolve()
     current = id
@@ -285,6 +285,11 @@ function Profiles.deleteCustom(id)
 end
 
 ns:On("SP_PLAYER_CHANGED", refresh)
+if ns.Compat and ns.Compat.HookTalentUpdates then
+    ns.Compat.HookTalentUpdates(function()
+        ns:RunOutOfCombat(refresh)
+    end)
+end
 ns:On("SP_PROFILE_CHANGED", function()
     if ns.Scoring then
         ns.Scoring.invalidate()

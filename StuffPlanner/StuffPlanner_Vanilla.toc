@@ -43,6 +43,7 @@ CompatBags.lua
 CompatAuction.lua
 CompatQuest.lua
 CompatPlayer.lua
+CompatTalents.lua
 CompatUnit.lua
 CompatMap.lua
 CompatList.lua
@@ -101,6 +102,7 @@ Engine\Bearing.lua
 Engine\Sync.lua
 Profiles\Defaults.lua
 Profiles\Customs.lua
+Profiles\AutoChoice.lua
 Profiles\Manager.lua
 Profiles\PawnMap.lua
 Profiles\ProfileIO.lua
