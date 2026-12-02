@@ -13,6 +13,8 @@
 --     Anneaux, bijoux : emplacement vide d'abord, sinon le plus faible. Deux-mains : comparée
 --     à main droite + main gauche ; arme ou main gauche face à une deux-mains : comparée à elle.
 --     Une main : main droite, ou main gauche si la classe a la double arme, le meilleur gain.
+--     Options d'armes : ns.WeaponPair.options ; 2M portée : aussi l'objet avec player.pairPartners
+--     (facultatif, WeaponPair.partners) pour l'autre main ; delta.partner = itemID du partenaire retenu.
 --     Stats complétées par StatValue.withDerived (DEF -> raté, critiques subis) s'il est chargé.
 --     Totaux de plafond : HIT = player.meleeHit, SPELL_HIT = player.spellHit, AVOID_CRIT =
 --     player.avoidCrit, moins les objets
@@ -51,11 +53,7 @@ local SLOTS = {
     [15] = { 18 }, [25] = { 18 }, [26] = { 18 }, [28] = { 18 },
     [19] = { 19 },
 }
-local ONE_HAND, TWO_HAND = 13, 17
 local PAIRED = { [11] = true, [12] = true }
-
--- Classe -> niveau d'apprentissage de la double arme (Classic).
-local DUAL_WIELD = { ROGUE = 10, WARRIOR = 20, HUNTER = 20 }
 
 -- Totaux du joueur connus par l'instantané, pour les plafonds.
 local PLAYER_TOTALS = { HIT = "meleeHit", SPELL_HIT = "spellHit", AVOID_CRIT = "avoidCrit" }
@@ -145,6 +143,10 @@ local function compare(stats, option, player, profile, data)
         removed[#removed + 1] = Scoring.slotStats(equippedStats(slot, player, data), slot)
     end
     stats = Scoring.slotStats(stats, option.slot)
+    local partner = option.partner
+    if partner then
+        stats = sum({ stats, Scoring.slotStats(partner.stats, partner.slot) })
+    end
     local removedStats = sum(removed)
     local removedAll = ns.StatValue and ns.StatValue.withDerived(removedStats) or removedStats
     local base = {}
@@ -156,8 +158,9 @@ local function compare(stats, option, player, profile, data)
     return Scoring.score(stats, profile.weights, ctx) - before, before
 end
 
-local function result(abs, before, slot)
-    return { abs = abs, pct = before ~= 0 and abs / before * 100 or nil, slot = slot }
+local function result(abs, before, option)
+    local partner = option.partner and option.partner.itemID
+    return { abs = abs, pct = before ~= 0 and abs / before * 100 or nil, slot = option.slot, partner = partner }
 end
 
 local function bestOf(options, stats, player, profile, data)
@@ -165,7 +168,7 @@ local function bestOf(options, stats, player, profile, data)
     for _, option in ipairs(options) do
         local abs, before = compare(stats, option, player, profile, data)
         if not best or abs > best.abs then
-            best = result(abs, before, option.slot)
+            best = result(abs, before, option)
         end
     end
     return best
@@ -193,32 +196,6 @@ local function pairedOptions(itemID, slots, player)
     return options
 end
 
-local function wearsTwoHand(player, data)
-    local worn = player.equippedTypes and player.equippedTypes[MAIN_HAND_SLOT]
-    if worn then
-        return worn == TWO_HAND
-    end
-    local itemID = player.equipped[MAIN_HAND_SLOT]
-    local fields = itemID and data.item(itemID)
-    return fields ~= nil and fields.slot == TWO_HAND
-end
-
-local function weaponOptions(fields, slots, player, data)
-    local slot = slots[1]
-    if fields.slot == TWO_HAND then
-        return { { slot = MAIN_HAND_SLOT, removed = { MAIN_HAND_SLOT, OFF_HAND_SLOT } } }
-    end
-    if wearsTwoHand(player, data) then
-        return { { slot = slot, removed = { MAIN_HAND_SLOT } } }
-    end
-    local options = { { slot = slot, removed = { slot } } }
-    local dualLevel = DUAL_WIELD[player.class]
-    if fields.slot == ONE_HAND and dualLevel and (player.level or 0) >= dualLevel then
-        options[#options + 1] = { slot = OFF_HAND_SLOT, removed = { OFF_HAND_SLOT } }
-    end
-    return options
-end
-
 local function canUse(fields, player)
     local proficiency = ns.Proficiency
     return proficiency.canEquip(player.class, player.level, fields.itemClass, fields.itemSubClass)
@@ -234,7 +211,7 @@ local function compute(itemID, fields, player, profile, data)
     if PAIRED[fields.slot] then
         options = pairedOptions(itemID or fields.id, slots, player)
     elseif slots[1] == MAIN_HAND_SLOT or slots[1] == OFF_HAND_SLOT then
-        options = weaponOptions(fields, slots, player, data)
+        options = ns.WeaponPair.options(fields, slots, player, data, itemID or fields.id)
     else
         options = { { slot = slots[1], removed = { slots[1] } } }
     end

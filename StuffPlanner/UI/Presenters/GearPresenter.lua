@@ -26,7 +26,7 @@
 --              ni stats en base) ; gains toujours en points}
 --            raid = RowPresenter.present + itemSource, gain | nil : meilleur objet de raid (zone ou palier)
 --              s'il fait mieux que upgrade (raids jamais en upgrade) ; raidGain, raidGainLabel, raidGainColor,
---              raidText (nom · detailText, « Raid » compris)}
+--              raidText (nom · detailText, « Raid » compris)} ; « · avec <nom> » si partner (paire contre une 2M)
 --            alternatives = GearAlternatives.of | nil (routeAlternatives = Tiers alternatives) ;
 --              expandKey = slot, expanded = expanded[slot] (true / false : choix du joueur), à défaut vrai si
 --              l'upgrade est un butin à faible taux (lowDrop) qui a des alternatives ; quests = Tiers quests
@@ -84,7 +84,7 @@ local function zoneUpgrades(best, entries, data, fallback)
         local ok, slot = eligible(entry, fallback, best)
         if ok then
             best[slot] = ns.RowPresenter.resultRow(entry, data)
-            best[slot].gain = entry.delta.abs
+            best[slot].gain, best[slot].partner = entry.delta.abs, entry.delta.partner
         end
     end
 end
@@ -93,6 +93,7 @@ local function outsideRow(entry, data)
     local row = ns.RowPresenter.present(entry, data)
     row.questID = entry.source and entry.source.type == "quest" and entry.source.id or nil
     row.outside, row.itemSource, row.gain = true, entry.source, entry.delta.abs
+    row.partner = entry.delta.partner
     row.durationText = ns.Format.duration(entry.seconds)
     return row
 end
@@ -115,7 +116,7 @@ local function raidUpgrades(entries, route, data)
             if slot and isRaid(entry) and entry.delta.abs > 0 and not entry.delta.fallback
                 and (not best[slot] or entry.delta.abs > best[slot].gain) then
                 local row = ns.RowPresenter.present(entry, data)
-                row.itemSource, row.gain = entry.source, entry.delta.abs
+                row.itemSource, row.gain, row.partner = entry.source, entry.delta.abs, entry.delta.partner
                 best[slot] = row
             end
         end
@@ -136,10 +137,7 @@ end
 -- « score 4.0 » de l'objet proposé ; nil sans profil ou stats inconnues.
 local function itemScoreText(itemID, profile, data, slot)
     local item = profile and itemID and data.item(itemID)
-    if not (item and item.stats) then
-        return nil
-    end
-    return L.GEAR_SCORE:format(scoreText(item.stats, profile, slot))
+    return item and item.stats and L.GEAR_SCORE:format(scoreText(item.stats, profile, slot)) or nil
 end
 
 local function wornText(row)
@@ -173,6 +171,11 @@ end
 
 local SEPARATOR = " · "
 
+local function withPartner(text, partner)
+    local suffix = partner and L.GEAR_PAIR_WITH:format(ns.Names.item(partner))
+    return suffix and (text ~= "" and text .. SEPARATOR .. suffix or suffix) or text
+end
+
 local function describe(row)
     local colors, upgrade = ns.Theme.colors, row.upgrade
     if not upgrade then
@@ -189,7 +192,7 @@ local function describe(row)
         local prefix = upgrade.durationText and (L.GEAR_ROUTE .. SEPARATOR .. upgrade.durationText) or L.GEAR_ROUTE
         text = text ~= "" and (prefix .. SEPARATOR .. text) or prefix
     end
-    row.detailText = text
+    row.detailText = withPartner(text, upgrade.partner)
     row.detailColor = colors.text
 end
 
@@ -199,7 +202,7 @@ local function describeRaid(row, raid)
     end
     row.raid, row.raidGain, row.raidGainLabel, row.raidGainColor = raid, raid.gain, raid.gainLabel, raid.gainColor
     local name = ns.Theme.colorize(raid.name, raid.nameColor)
-    row.raidText = raid.detailText ~= "" and (name .. SEPARATOR .. raid.detailText) or name
+    row.raidText = withPartner(raid.detailText ~= "" and (name .. SEPARATOR .. raid.detailText) or name, raid.partner)
 end
 
 function GearPresenter.build(player, profile, data, entries, worn, route, routeAlternatives, expanded, quests)

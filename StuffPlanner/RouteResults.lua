@@ -18,6 +18,8 @@
 -- SP_PROFILE_CHANGED : tous les classements oubliés, recalculés au prochain get().
 -- Candidats (Planner.candidates, toute la base) partagés entre clés, refaits après SP_DATA_READY.
 -- Trajet : FollowTravel.estimator() au lancement du calcul (position du joueur à ce moment).
+-- 2M portée : player.pairPartners = WeaponPair.partners (candidats hors raid + sacs) posé sur l'instantané
+--   partagé avant le classement (Scoring.invalidate) ; info-bulles et alerte de butin en profitent ensuite.
 --   Option planner.calibrate : opts.tuning = Calibration.tuning(Timings.samples()), changement = invalidate.
 --   ns.RouteResults.invalidate() -> classements oubliés, SP_ROUTE_UPDATED (les onglets redemandent get())
 --   ns.RouteResults.secondsOf(source) -> secondes de la ligne du Parcours pour cette source (type, id ;
@@ -53,12 +55,43 @@ local function tuningOf()
     end
 end
 
+-- Pièces candidates à la paire main droite + main gauche : candidats hors raid et objets des sacs.
+local function pairEntries(list, data)
+    local entries, seen = {}, {}
+    for _, candidate in ipairs(list) do
+        local id = candidate.itemID
+        if not seen[id] and candidate.source.type ~= "raid" then
+            seen[id] = true
+            entries[#entries + 1] = { itemID = id, fields = data.item(id) }
+        end
+    end
+    ns.Compat.EachBagItem(function(link)
+        local id = ns.ItemLink.itemID(link)
+        local fields = id and (ns.LiveItem.fields(link) or data.item(id))
+        if fields and not seen[id] then
+            seen[id] = true
+            entries[#entries + 1] = { itemID = id, fields = fields }
+        end
+    end)
+    return entries
+end
+
+-- Partenaires de paire sur l'instantané partagé (2M portée seulement), cache de Scoring vidé.
+local function pairUp(list, player, profile, data)
+    player.pairPartners = nil
+    if ns.WeaponPair.wearsTwoHand(player, data) then
+        player.pairPartners = ns.WeaponPair.partners(pairEntries(list, data), player, profile, data, tick)
+    end
+    ns.Scoring.invalidate()
+end
+
 -- Corps de la coroutine : paliers calculés, objets évalués.
 local function work(player, profile, travel, origins)
     local data = ns.Data
     local itemIDs = data.itemIDs()
     local list = candidates or ns.Planner.candidates(itemIDs, data, tick)
     candidates = list
+    pairUp(list, player, profile, data)
     local tuning = tuningOf()
     local opts = { isDone = ns.Compat.IsQuestCompleted, isInLog = ns.Compat.IsOnQuest, step = tick,
         pause = coroutine.yield, includeRaids = true, travel = travel, tuning = tuning, fallback = true,
