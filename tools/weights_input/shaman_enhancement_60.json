@@ -22,10 +22,13 @@
         "StatSpellPower": 1.27,
         "StatSpellPenetration": 2.52,
         "StatStrength": 2.2,
-        "PseudoStatRangedDps": 0.0
+        "PseudoStatRangedDps": 0.0,
+        "StatMeleeHitWhite": 18.37,
+        "PseudoStatOffHandDps": 4.254
     },
     "caps": {
         "HIT": 8,
-        "EXPERTISE": 6.5
+        "EXPERTISE": 6.5,
+        "HIT_DW": 27
     }
 }

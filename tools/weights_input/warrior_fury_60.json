@@ -17,10 +17,12 @@
         "StatMeleeHaste": 17.6,
         "StatMeleeHit": 16.9,
         "StatStrength": 2.2,
-        "PseudoStatRangedDps": 0.0
+        "PseudoStatRangedDps": 0.0,
+        "StatMeleeHitWhite": 5.7
     },
     "caps": {
         "HIT": 8,
-        "EXPERTISE": 6.5
+        "EXPERTISE": 6.5,
+        "HIT_DW": 27
     }
 }

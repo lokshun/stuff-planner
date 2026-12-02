@@ -496,6 +496,7 @@
   "OPTION_LOOT_ALERT_TIP": "Item da lista alvo ou melhoria na janela de saque (chefe, inimigos comuns, mundo), numa rolagem de grupo ou entre as recompensas de uma missão que você entrega.",
   "OPTION_LOOT_SOUND_TIP": "Som de alerta de raide, mesmo em combate, para os mesmos itens do aviso.",
   "OPTION_LOOT_MINGAIN_TIP": "Melhorias menores (em pontos de pontuação) não são avisadas. Itens da lista alvo sempre são.",
+  "STAT_HIT_DW": "Acerto com duas armas (golpes brancos, acima do limite)",
   "STAT_OH_DPS": "Dano por Segundo (mão secundária)",
   "STAT_RANGED_DPS": "Dano por Segundo (à distância)",
   "GEAR_PAIR_WITH": "com %s",

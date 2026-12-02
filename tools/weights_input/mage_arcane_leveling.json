@@ -19,7 +19,8 @@
         "StatMP5": 0.6,
         "StatArmor": 0.01,
         "StatArcanePower": 0.6,
-        "StatFrostPower": 0.8
+        "StatFrostPower": 0.8,
+        "PseudoStatRangedDps": 1.5
     },
     "caps": {
         "HIT": 4,

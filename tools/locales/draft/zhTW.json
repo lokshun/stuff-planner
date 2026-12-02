@@ -496,6 +496,7 @@
   "OPTION_LOOT_ALERT_TIP": "拾取視窗（首領、小怪、野外）、隊伍擲骰或交任務獎勵中的目標清單物品或提升物品。",
   "OPTION_LOOT_SOUND_TIP": "團隊警告音效，戰鬥中也會播放，適用於與橫幅相同的物品。",
   "OPTION_LOOT_MINGAIN_TIP": "較小的提升（依評分）不會提示。目標清單物品一律提示。",
+  "STAT_HIT_DW": "雙持命中（白字攻擊，超出上限部分）",
   "STAT_OH_DPS": "每秒傷害（副手）",
   "STAT_RANGED_DPS": "每秒傷害（遠程）",
   "GEAR_PAIR_WITH": "搭配%s",

@@ -227,9 +227,8 @@ end
 
 local STAT_GROUPS = {
     { label = "PRIORITY_GROUP_PRIMARY", keys = { "STR", "AGI", "STA", "INT", "SPI" } },
-    { label = "PRIORITY_GROUP_PHYSICAL", keys = { "AP", "RAP", "HIT", "CRIT", "HASTE", "EXPERTISE", "ARMOR_PEN", "DPS",
-        "OH_DPS",
-        "RANGED_DPS" } },
+    { label = "PRIORITY_GROUP_PHYSICAL", keys = { "AP", "RAP", "HIT", "HIT_DW", "CRIT", "HASTE", "EXPERTISE",
+        "ARMOR_PEN", "DPS", "OH_DPS", "RANGED_DPS" } },
     { label = "PRIORITY_GROUP_SPELL", keys = { "SPELL_POWER", "SPELL_DMG", "HEALING", "SPELL_HIT", "SPELL_CRIT",
         "SPELL_PEN", "HOLY_DMG", "FIRE_DMG", "NATURE_DMG", "FROST_DMG", "SHADOW_DMG", "ARCANE_DMG", "MP5", "MANA" } },
     { label = "PRIORITY_GROUP_DEFENSE", keys = { "ARMOR", "DEF", "DODGE", "PARRY", "BLOCK", "BLOCK_VALUE", "HP5",

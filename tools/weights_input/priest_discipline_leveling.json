@@ -20,7 +20,8 @@
         "StatArmor": 0.01,
         "StatShadowPower": 0.6,
         "StatHolyPower": 0.4,
-        "StatHealingPower": 0.4
+        "StatHealingPower": 0.4,
+        "PseudoStatRangedDps": 1.5
     },
     "caps": {
         "HIT": 4,

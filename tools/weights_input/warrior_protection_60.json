@@ -22,10 +22,12 @@
         "StatParry": 1.95,
         "StatStamina": 1.15,
         "StatStrength": 0.63,
-        "PseudoStatRangedDps": 0.0
+        "PseudoStatRangedDps": 0.0,
+        "StatAvoidCrit": 421.0
     },
     "caps": {
         "HIT": 8,
-        "EXPERTISE": 6.5
+        "EXPERTISE": 6.5,
+        "AVOID_CRIT": 5.6
     }
 }

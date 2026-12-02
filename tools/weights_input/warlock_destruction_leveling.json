@@ -19,7 +19,8 @@
         "StatMP5": 0.6,
         "StatArmor": 0.01,
         "StatShadowPower": 1.0,
-        "StatFirePower": 0.4
+        "StatFirePower": 0.4,
+        "PseudoStatRangedDps": 1.5
     },
     "caps": {
         "HIT": 4,

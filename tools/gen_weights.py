@@ -41,6 +41,9 @@ WOWSIMS_STATS = {
     "StatMeleeCrit": "CRIT",
     "StatMeleeHaste": "HASTE",
     "StatExpertise": "EXPERTISE",
+    # Noms propres à import_wowsims (paliers de WoWSims, absents des presets) :
+    "StatMeleeHitWhite": "HIT_DW",
+    "StatAvoidCrit": "AVOID_CRIT",
     "StatArmorPenetration": "ARMOR_PEN",
     "StatSpellPower": "SPELL_POWER",
     "StatSpellDamage": "SPELL_DMG",

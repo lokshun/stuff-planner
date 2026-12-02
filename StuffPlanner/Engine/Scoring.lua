@@ -4,7 +4,8 @@
 --   score(stats, weights, ctx) -> number ; somme de stats[clé] * poids[clé] ; poids effectifs de
 --     ns.SpellWeights s'il est chargé (« dégâts et soins » ≥ dégâts + soins, dégâts ≥ école) ;
 --     ctx.caps = {[clé]=plafond}, ctx.base = {[clé]=total sans l'objet} : seule la part
---     sous le plafond compte (score marginal)
+--     sous le plafond compte (score marginal) ; FLOORS = {HIT_DW = "HIT"} : part au-delà du plafond
+--     de HIT seulement (coups blancs en ambidextrie)
 --   delta(itemID, player, profile, data) -> {abs, pct, slot} | nil
 --     player = Player.snapshot(), plus equippedStats = {[slot]=stats} facultatif pour les
 --     objets portés absents de la base (sinon comptés vides) ; profile = {weights, caps} ;
@@ -56,8 +57,11 @@ local SLOTS = {
 local PAIRED = { [11] = true, [12] = true }
 
 -- Totaux du joueur connus par l'instantané, pour les plafonds.
-local PLAYER_TOTALS = { HIT = "meleeHit", SPELL_HIT = "spellHit", AVOID_CRIT = "avoidCrit" }
+local PLAYER_TOTALS = { HIT = "meleeHit", HIT_DW = "meleeHit", SPELL_HIT = "spellHit", AVOID_CRIT = "avoidCrit" }
 Scoring.PLAYER_TOTALS = PLAYER_TOTALS
+-- Clé comptée seulement au-delà du plafond d'une autre (paliers de WoWSims).
+local FLOORS = { HIT_DW = "HIT" }
+Scoring.FLOORS = FLOORS
 
 local cache, cachedPlayer = {}, nil
 local WEAK_KEYS = { __mode = "k" }
@@ -72,8 +76,11 @@ function Scoring.score(stats, weights, ctx)
         local weight = ns.SpellWeights and ns.SpellWeights.weight(weights, key) or weights[key]
         weight = weight or (ns.WeaponDps and ns.WeaponDps.weight(weights, key))
         if weight then
-            local cap = caps[key]
-            if cap then
+            local cap, floor = caps[key], FLOORS[key]
+            if floor then
+                local from = base[key] or 0
+                value = math.max(0, math.min(from + value, cap or math.huge) - math.max(from, caps[floor] or 0))
+            elseif cap then
                 value = math.min(value, math.max(0, cap - (base[key] or 0)))
             end
             total = total + value * weight

@@ -10,7 +10,11 @@ Source : ui/specs/**/presets.ts à la révision REVISION, mis en cache dans tool
     ratings Forever -> EP par % (RATING_PER_PERCENT) ; un seul rating de toucher et de critique sur
     Forever, rangé en HIT/CRIT par la base : les rôles à sorts pondèrent aussi SPELL_HIT/SPELL_CRIT ;
     puissance des sorts = dégâts + soins (les objets « dégâts et soins » servent aux deux)
-  build_profile(classe, spé, entrée SPECS, presets) -> (entrée gen_weights, ignorées) ; ValueError sinon
+  build_profile(classe, spé, entrée SPECS, presets) -> (entrée gen_weights, ignorées) ; ValueError sinon ;
+    ajoute les paliers de ui/specs/*/spec.ts (recopiés à la main, même révision) : toucher des coups blancs
+    en ambidextrie (StatMeleeHitWhite, EP par % de 8 à 27 %, SOFT_HIT), immunité aux critiques des tanks
+    (StatAvoidCrit : un point de défense vaut 15 Endurance jusqu'à 5,6 %, wowforeverbislist) et part de
+    main gauche estimée (OFF_HAND_SHARE) quand le preset n'en donne pas
   SPECS : {(classe, spé): {file, preset, role}} ; spés absentes = pas d'EP dans WoWSims (estimations)
 Usage : python tools/import_wowsims.py ; écrit les JSON puis lancer `make weights`.
 """
@@ -71,6 +75,20 @@ ROLES = {
     "healer": ("StatHealingPower", {}),
 }
 SPELL_ROLES = ("caster", "healer")
+
+# Toucher au-delà de 8 % jusqu'à 27 % (coups blancs en ambidextrie) : postCapEPs de softCapBreakpoints
+# (spec.ts), en EP par cote x 10. Amélioration : 1,9 de 8 à 20 % puis 1,73 jusqu'à 27 %, moyenne pondérée.
+SOFT_HIT = {"FURY": 5.7, "ASSASSINATION": 30.6, "COMBAT": 30.6, "SUBTLETY": 30.6,
+            "ENHANCEMENT": round((12 * 19 + 7 * 17.3) / 19, 2)}
+SOFT_HIT_CAP = 27
+# Tanks : PseudoStatReducedCritTakenPercent plafonné à 5,6 % (spec.ts) ; avant, 1 point de défense = 15
+# Endurance (wowforeverbislist, 2026-12-02), soit 0,04 % d'immunité.
+CRIT_IMMUNITY_CAP = 5.6
+DEFENSE_STAMINA = 15
+DEF_PERCENT = 0.04
+# Main gauche sans EP dans le preset (Amélioration, ambidextre sur Forever) : part de la main droite,
+# estimée entre Fureur (0,21) et voleurs (0,28 à 0,49).
+OFF_HAND_SHARE = {"ENHANCEMENT": 0.3}
 
 # Ratings par % sur Forever (sim/core/base_stats_auto_gen.go) ; défense : 1 rating par point.
 RATINGS = {
@@ -183,6 +201,16 @@ def build_profile(cls, spec, entry, presets):
         raise ValueError(f"{cls}_{spec} : preset absent {entry['preset']}")
     ep, ignored = convert(presets[entry["preset"]], entry["role"])
     reference, caps = ROLES[entry["role"]]
+    caps = dict(caps)
+    if spec in SOFT_HIT:
+        ep["StatMeleeHitWhite"] = SOFT_HIT[spec]
+        caps["HIT_DW"] = SOFT_HIT_CAP
+    if entry["role"] == "tank":
+        per_point = DEFENSE_STAMINA * ep["StatStamina"] - ep.get("StatDefense", 0)
+        ep["StatAvoidCrit"] = round(per_point / DEF_PERCENT, DECIMALS)
+        caps["AVOID_CRIT"] = CRIT_IMMUNITY_CAP
+    if spec in OFF_HAND_SHARE and "PseudoStatOffHandDps" not in ep and "PseudoStatMainHandDps" in ep:
+        ep["PseudoStatOffHandDps"] = round(ep["PseudoStatMainHandDps"] * OFF_HAND_SHARE[spec], DECIMALS)
     raw = {
         "class": cls, "spec": spec, "phase": "60",
         "source": f"WoWSims Forever, preset « {entry['preset']} » (ui/specs/{entry['file']})",

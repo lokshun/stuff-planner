@@ -17,7 +17,8 @@
 --     paladin, voleur, chasseur), BLOCK 0,04 % (guerrier, paladin, chaman), sans échelle de niveau.
 --     SPI -> MP5 (classes à mana) et HP5 : regen Classic 1.12 par 5 s * REGEN_SHARE (0,5 : l'Esprit ne
 --     rend que hors règle des 5 s ou hors combat, MP5/HP5 tout le temps), sans échelle de niveau.
---   withDerived(stats) -> stats (même table sans DEF) ou copie + AVOID_MISS, AVOID_CRIT = DEF * 0,04 :
+--   withDerived(stats) -> stats (même table sans DEF ni HIT) ou copie + AVOID_MISS, AVOID_CRIT = DEF * 0,04,
+--     HIT_DW = HIT (toucher des coups blancs en ambidextrie, compté au-delà du plafond de HIT par Scoring) :
 --     parts dérivées gardées dans les stats (et non dans le poids de DEF) pour le plafond d'immunité.
 --   critAvoidance(défenseTotale, niveau) -> % de critiques subis en moins = max(0, déf - 5 * niveau) * 0,04
 --     Crit et esquive avant 60 : ratio * 60 / niveau (niveau borné à 10). Classe inconnue : coûts seuls.
@@ -31,7 +32,7 @@ local MAX_LEVEL, MIN_LEVEL = 60, 10
 
 local COST = {
     STR = 1, AGI = 1, STA = 1, INT = 1, SPI = 1,
-    AP = 0.5, RAP = 0.4, HIT = 10, CRIT = 14, HASTE = 10, EXPERTISE = 10, ARMOR_PEN = 1,
+    AP = 0.5, RAP = 0.4, HIT = 10, HIT_DW = 10, CRIT = 14, HASTE = 10, EXPERTISE = 10, ARMOR_PEN = 1,
     DPS = 7, OH_DPS = 7, RANGED_DPS = 7,
     SPELL_POWER = 0.85, SPELL_DMG = 0.85, HEALING = 0.45, SPELL_HIT = 10, SPELL_CRIT = 14, SPELL_PEN = 0.8,
     HOLY_DMG = 0.7, FIRE_DMG = 0.7, NATURE_DMG = 0.7, FROST_DMG = 0.7, SHADOW_DMG = 0.7, ARCANE_DMG = 0.7,
@@ -120,8 +121,8 @@ end
 
 -- Stats d'objet complétées des parts dérivées de DEF (raté, critiques subis), plafonnables par Scoring.
 function StatValue.withDerived(stats)
-    local def = stats and stats.DEF
-    if not def or def == 0 then
+    local def, hit = stats and stats.DEF, stats and stats.HIT
+    if (not def or def == 0) and (not hit or hit == 0) then
         return stats
     end
     local result = {}
@@ -129,8 +130,9 @@ function StatValue.withDerived(stats)
         result[key] = value
     end
     for _, key in ipairs(DERIVED_FROM_DEF) do
-        result[key] = (result[key] or 0) + def * DEF_PERCENT
+        result[key] = (result[key] or 0) + (def or 0) * DEF_PERCENT
     end
+    result.HIT_DW = (result.HIT_DW or 0) + (hit or 0)
     return result
 end
 

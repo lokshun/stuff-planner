@@ -496,6 +496,7 @@
   "OPTION_LOOT_ALERT_TIP": "Objeto de la lista objetivo o mejora en la ventana de botín (jefe, enemigos menores, mundo), en una tirada de grupo o entre las recompensas de una misión que entregas.",
   "OPTION_LOOT_SOUND_TIP": "Sonido de alerta de banda, incluso en combate, para los mismos objetos que el aviso.",
   "OPTION_LOOT_MINGAIN_TIP": "Las mejoras menores (en puntos de puntuación) no se avisan. Los objetos de la lista objetivo, siempre.",
+  "STAT_HIT_DW": "Golpe con dos armas (golpes blancos, por encima del tope)",
   "STAT_OH_DPS": "Daño por segundo (mano izquierda)",
   "STAT_RANGED_DPS": "Daño por segundo (a distancia)",
   "GEAR_PAIR_WITH": "con %s",

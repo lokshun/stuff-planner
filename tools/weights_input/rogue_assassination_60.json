@@ -19,10 +19,12 @@
         "StatSpellPenetration": 0.65,
         "StatStamina": 0.01,
         "StatStrength": 1.1,
-        "PseudoStatRangedDps": 0.0
+        "PseudoStatRangedDps": 0.0,
+        "StatMeleeHitWhite": 30.6
     },
     "caps": {
         "HIT": 8,
-        "EXPERTISE": 6.5
+        "EXPERTISE": 6.5,
+        "HIT_DW": 27
     }
 }
