@@ -39,7 +39,7 @@ local _, ns = ...
 local Data = {}
 ns.Data = Data
 
-local SCHEMA_VERSION = 15
+local SCHEMA_VERSION = 16
 local EMPTY = {}
 local WEAK = { __mode = "v" }
 local EXTERNAL = { "level", "reqLevel", "prereq", "classMask", "raceMask", "ender" }

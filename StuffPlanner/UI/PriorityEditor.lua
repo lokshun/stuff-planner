@@ -98,7 +98,7 @@ function PriorityEditor.create(parent, on)
     ui.cancel = button(frame, L.PRIORITY_CANCEL, on.cancel)
     ui.cancel:SetPoint("LEFT", ui.saveAs, "RIGHT", gap, 0)
     ui.reset = button(frame, L.PRIORITY_RESET_SPEC, on.reset)
-    ui.reset:SetPoint("LEFT", ui.cancel, "RIGHT", gap, 0)
+    ui.reset:SetPoint("LEFT", ui.add, "RIGHT", gap, 0) -- actions de liste ; Enregistrer… sur la ligne dessous
     ui.nameBox = nameBox(frame, ui.save, on)
     ui.status = text(frame, theme.fonts.small)
     return ui
