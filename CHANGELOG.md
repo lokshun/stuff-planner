@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.7.0 — unreleased
+
+Players found the Profile page hard to read: too many stacked blocks, and no clear way to see what could be done
+there. The page is rebuilt around one question: which profile scores my items, and how do I change it.
+
+### Changes
+- Profile page split into three views, picked from tabs at the top: Weights, Progress and Characters.
+  `/splan journal` opens Progress.
+- The automatic profile now follows your talents (the tree with the most points), instead of the first spec of
+  the class. It is named in the list, e.g. "Automatic (Fury)".
+- Active profile card: where it comes from (your talents, the class default or your choice), its 5 main stats as
+  bars ("See all" for the rest), and Change profile…, Customize and Compare… buttons. The blue gain of a compared
+  profile is explained on the card.
+- Available profiles: each cell shows its 2 main stats, a check mark on the active one, a "compared" tag.
+- My profiles: a "..." button or a right-click opens the same menu (use, compare, rename, export, delete).
+  Rename happens in place; delete asks for confirmation inside the menu.
+- Import (Pawn or string)… opens an inline panel under the list; Export moved to each profile's menu.
+- Customize opens a full editor in place of the Weights view: Back, Save, Save as… (name typed in place),
+  Cancel and Reset to spec. Each row shows its weight as a bar. Leaving with unsaved changes asks first.
+- No limit on the number of ranked stats any more: each rank lowers the weight by a fixed share, with a floor.
+- The "Advanced settings" and "My stats" sections are gone: their content lives in the card and the editor.
+
 ## 2.6.0 — unreleased
 
 Players reported items suggested as upgrades that were not. This release reworks how an item's gain is computed.

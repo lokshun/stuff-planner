@@ -34,7 +34,7 @@ effort it costs.
 | **Route page** | A plan for your next steps: quest chains, dungeons, raids and crafts, weighted by effort, XP and how long the item will last. |
 | **Dungeons page** | Instances sorted by expected gain, with each boss and its useful drops. |
 | **Gear page** | Your target list on top (the items you aim for: star on any item row, share with friends), then each slot: the worn item and its score, and below it the best upgrade, where to get it and how many points it adds. |
-| **Profile page** | Your stat weights, a stat priority editor, import/export of custom weights (`SPW1` strings), comparison with a secondary profile; your gear score over time and the bag items worth sending to your other characters. |
+| **Profile page** | Three views. *Weights*: a card for the active profile (why it was picked, top stats as bars), the available profiles by spec and phase, your own profiles (rename, export, delete), a full priority editor, Pawn or `SPW1` import, comparison with a secondary profile. *Progress*: your gear score over time. *Characters*: the bag items worth sending to your other characters. |
 | **Floating frame** | One frame that follows what you do: dungeon bosses, then the followed quest chain, then the best upgrades of the zone. Its mode icons switch mode; right-click its header for its menu. |
 | **Tooltips** | Gain line on item tooltips (also for your other characters); badges on bags, merchants and the auction house; best quest reward highlighted; Need/Greed advice on rolls. |
 | **Loot alert** | A sound and a banner when a target list item or an upgrade drops (boss, trash or world loot, group roll) or is offered by a quest you turn in; optional minimum gain. |
@@ -120,7 +120,8 @@ Priority    = (Gain × item lifetime + α · XP) / effort
 - `/splan why <item>` shows the whole computation, stat by stat.
 - Effort depends on the source: remaining quest chain, elite mobs, distance; drop rate for
   dungeons; raids are heavily weighted and off the route by default; skill and reagents for crafts.
-- The weight profile switches from *leveling* to *level 60* automatically.
+- The automatic profile follows your talents (the tree with the most points) and switches from *leveling* to
+  *level 60* by itself.
 
 Data comes in three layers, the most specific winning:
 
