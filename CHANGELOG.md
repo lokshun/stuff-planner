@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.6.0 — unreleased
+
+Players reported items suggested as upgrades that were not. This release reworks how an item's gain is computed.
+
+### Changes
+- Stat weights updated to the latest WoWSims Forever presets, hunters included (Beast Mastery and Marksmanship
+  value ranged weapons, Survival melee ones). Specs without a WoWSims preset (mage, warlock, Holy and Protection
+  paladin, Restoration druid and shaman) recalibrated on the closest specs.
+- Weapon damage is weighed by slot: main hand, off hand and ranged each have their own weight. A two-hander no
+  longer looks like an upgrade for a hunter, and a dual-wielder's off-hand weapon counts at its real worth.
+- Against a worn two-hander, a one-hand weapon is compared together with the best partner for the other hand
+  (from your bags or the candidates), shown as "with <item>".
+- Expertise and armor penetration are now read and scored (expertise capped at 6.5 % at level 60).
+- Hit, crit and other percentage stats are worth less at low level in the default leveling profiles, as on
+  ratings give a smaller percentage below 60.
+- Stats of every equipped item are read from the game, so the comparison starts from what you really wear.
+- Upgrade threshold: a gain below 1 % of the replaced item's score (and below half a point) counts as
+  "~ equivalent" and is no longer suggested. Settings › Route › Upgrade threshold (0 to 5 %). Percentages are now
+  computed on your total equipped score.
+- Item effects (Use, Equip, Chance on hit): values for 81 relics, trinkets and proc items, per spec. Other
+  effects are not guessed: the item is tagged "Effect not counted", and a worn trinket with such an effect is never
+  replaced automatically.
+- Main armor type: from level 40, plate for warriors and paladins, mail for hunters and shamans; leather for rogues
+  and druids, cloth for casters. Other body armor is kept out of upgrade lists (Settings › Route › Main armor type
+  only, on by default); tooltips and quest sheets still show its gain, tagged "Off armor type".
+- `/splan why` lists the item's effect and whether it is counted.
+
+
 ## 2.5.0 — 2026-11-22
 
 ### New
