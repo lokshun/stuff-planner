@@ -5,8 +5,8 @@
 --     (Compat.GetReputations, Compat.IsSpellKnown) ; class et race en jetons anglais, raceID du client ;
 --     avoidCrit = % de critiques subis en moins (StatValue.critAvoidance, Compat.GetDefense) ;
 --     mapID nil si carte inconnue ; toucher en points de pourcentage
---   equippedStats={[slot]={[StatKey]=value}} : objets portés absents de la base ou à suffixe aléatoire
---     (Data prête), stats lues par Compat.GetItemStats + StatParser.fromApi ; vide avant Data prête
+--   equippedStats={[slot]={[StatKey]=value}} : chaque objet porté dont Compat.GetItemStats donne des
+--     stats (Data prête), StatParser.fromApi complété par la base (StatParser.merge) ; vide avant Data prête
 --   equippedTypes={[slot]=InventoryType} : objets portés absents de la base (Compat.GetItemInfoInstant)
 -- Table neuve à chaque appel : la modifier n'affecte ni l'état ni les autres instantanés.
 -- ns.Player.signature() -> chaîne : niveau, carte, toucher, lien et stats connues (Compat.GetItemStats non
@@ -63,8 +63,8 @@ local function readEquipped()
     return equipped
 end
 
--- Stats des objets portés que la base ne connaît pas (butin de monde, objets masqués) ou dont le
--- suffixe aléatoire change les stats ; type d'emplacement des objets hors base.
+-- Stats lues en jeu de chaque objet porté (suffixe aléatoire, objets hors base, écarts de la base),
+-- complétées par les clés de la base absentes de l'API ; type d'emplacement des objets hors base.
 local function readEquippedStats(equipped)
     local result, types = {}, {}
     local data = ns.Data
@@ -72,13 +72,12 @@ local function readEquippedStats(equipped)
         return result, types
     end
     for slot, itemID in pairs(equipped) do
-        local known = data.item(itemID) ~= nil
+        local fields = data.item(itemID)
+        local known = fields ~= nil
         local link = GetInventoryItemLink("player", slot)
-        if link and (not known or ns.ItemLink.suffix(link) ~= 0) then
-            local stats = ns.StatParser.fromApi(Compat.GetItemStats(link))
-            if next(stats) then
-                result[slot] = stats
-            end
+        local stats = link and ns.StatParser.fromApi(Compat.GetItemStats(link))
+        if stats and next(stats) then
+            result[slot] = ns.StatParser.merge(stats, fields and fields.stats)
         end
         local info = link and not known and Compat.GetItemInfoInstant(link)
         local inventoryType = info and ns.ItemLink.inventoryType(info.equipLoc)
