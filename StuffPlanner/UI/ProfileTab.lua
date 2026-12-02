@@ -5,7 +5,8 @@
 -- Poids : carte du profil actif (ns.ProfileSummary, ProfilePagePresenter.card ; « Changer de profil… » :
 -- ProfilePagePresenter.changeEntries, Profiles.set ; « Personnaliser » ouvre « Mes stats » et y défile ;
 -- « Comparer… » : RowMenuPresenter.compareEntries, Profiles.setSecondary ; « Voir tout » gardé pendant la
--- session), puis sections ns.Section repliables : choix du profil (ns.ProfileGrid, ouverte par défaut),
+-- session), puis sections ns.Section repliables : liste des profils (ns.ProfileGrid sur
+-- ProfilePagePresenter.list, menus ns.ProfileActions, import ns.ProfileImport ; ouverte par défaut),
 -- « Mes stats » (ns.PriorityList). Progression et Personnages : ns.JournalSections.
 -- MainFrame.show("journal") : vue Progression, en haut.
 -- Charger après MainFrame.lua, Chips.lua, Profiles/Manager.lua, ProfilePresenter.lua,
@@ -37,35 +38,6 @@ local function describeProfile(id)
     local profileID = auto and ns.Profiles.automaticID() or id
     return ns.ProfilePresenter.tooltip(profileID and ns.Profiles.get(profileID), auto)
 end
-
--- Renommer / Supprimer du profil personnalisé actif, dans la grille.
-local gridActions = {
-    rename = function(id, text)
-        local renamed = ns.Profiles.renameCustom(id, text)
-        if renamed then
-            ns.MainFrame.refresh()
-        end
-        return renamed
-    end,
-    delete = function(id)
-        ns.Profiles.deleteCustom(id)
-        ns.MainFrame.refresh()
-    end,
-    -- Clic droit : menu (RowMenuPresenter.profileEntries) : utiliser, comparer / ne plus comparer.
-    secondary = function(id)
-        local compared = ns.Profiles.secondaryID() == id
-        local entries = ns.RowMenuPresenter.profileEntries({
-            active = ns.Profiles.activeID() == id, secondary = compared,
-        })
-        ns.RowMenu.open(entries, function(key)
-            if key == "use" then
-                selectProfile(id)
-            elseif ns.Profiles.setSecondary(not compared and id or nil) then
-                ns.MainFrame.refresh()
-            end
-        end)
-    end,
-}
 
 local function profileOptions()
     return ns.ProfilePresenter.options(ns.Profiles.available(), ns.Profiles.get, ns.Profiles.activeID())
@@ -101,7 +73,8 @@ end
 local function renderGrid()
     local grid = ns.ProfilePresenter.grid(ns.Profiles.available(), ns.Profiles.get,
         ns.Profiles.activeID(), ns.Profiles.manualID(), ns.Profiles.secondaryID())
-    return ns.ProfileGrid.render(grid, selectProfile, describeProfile, gridActions)
+    local list = ns.ProfilePagePresenter.list(grid, ns.Profiles.get, ns.Profiles.get(ns.Profiles.automaticID()))
+    return ns.ProfileGrid.render(list, selectProfile, describeProfile)
 end
 
 local function renderStats()

@@ -1,16 +1,16 @@
 -- CONTRAT
--- Tableau de choix du profil de l'onglet Profil : « Choix automatique », une ligne par spé
--- (colonnes montée de niveau et 60), puis les profils personnalisés. Cadres seulement (vérifiés en jeu).
--- Charger après Theme.lua, ProfilePresenter.lua, ProfileTooltip.lua et Profiles/Customs.lua.
+-- Liste des profils de la vue Poids : ligne automatique nommée, une ligne par spé (colonnes montée de niveau
+-- et 60, cases avec les 2 premières stats), intertitre « Mes profils » et profils personnalisés avec un bouton
+-- « ... », puis bouton « Importer (Pawn ou chaîne)… » et son panneau (ns.ProfileImport).
+-- Cadres seulement (vérifiés en jeu). Charger après Theme.lua, Skin.lua, ProfileTooltip.lua, ProfileImport.lua,
+-- ProfileActions.lua et Profiles/Customs.lua.
 --   ns.ProfileGrid.create(parent) -> frame
---   ns.ProfileGrid.render(grid, onSelect, describe?) -> hauteur (pixels) ; grid = ProfilePresenter.grid ;
---     onSelect(id | nil) au clic (nil = automatique) ; describe(id | nil) -> ProfilePresenter.tooltip | nil,
---     affiché au survol d'une case (ProfileTooltip) ; actions? = {rename(id, text) -> bool, delete(id),
---     secondary(id)?} : clic droit sur une case de profil = secondary(id) (case comparée en bleu, conseil au
---     survol) ;
---     boutons Renommer (champ sur la case ; Entrée, perte du focus ou nouveau clic sur Renommer gardent le
---     nom, Échap annule) et Supprimer (second clic sur « Confirmer ? ») à droite de chaque profil personnalisé
--- Case active : fond et texte verts. Aucune case n'est désactivée (cliquer l'active ne change rien).
+--   ns.ProfileGrid.render(list, onSelect, describe?) -> hauteur (pixels) ; list = ProfilePagePresenter.list ;
+--     onSelect(id | nil) au clic gauche (nil = automatique) ; describe(id | nil) -> ProfilePresenter.tooltip |
+--     nil, affiché au survol (ProfileTooltip) ; clic droit : ProfileActions.openProvided (profil fourni) ou
+--     openCustom (profil personnalisé, même menu que « ... »)
+-- Case active : coche, fond et texte verts ; case comparée : bleue, mot « comparé » (list). Aucune case n'est
+-- désactivée (cliquer l'active ne change rien).
 
 local _, ns = ...
 
@@ -20,30 +20,37 @@ local ProfileGrid = {}
 ns.ProfileGrid = ProfileGrid
 
 local LABEL_WIDTH, CELL_WIDTH, CELL_HEIGHT = 120, 130, 22
-local HEADER_HEIGHT = 16
+local HEADER_HEIGHT, MORE_WIDTH, IMPORT_HEIGHT = 16, 32, 22
+local ACTIVE_ICON = "|TInterface\\Buttons\\UI-CheckBox-Check:14:14|t"
 
-local ACTION_WIDTH = 86
-
-local frame
-local cells, labels, columns = {}, {}, {}
+local frame, mineText, importButton, importPanel
+local cells, labels, columns, moreButtons = {}, {}, {}, {}
 local used
-local REOPEN_DELAY = 0.3 -- s : le clic sur Renommer qui a ôté le focus (nom gardé) ne rouvre pas le champ
-
-local actionRows = {} -- {rename, delete} par ligne de profil personnalisé
-local nameBox, nameActions
-local editingID, armedID -- profil en cours de renommage ; profil dont la suppression attend confirmation
-local committedID, committedAt -- dernier nom gardé par perte du focus
 
 local function setColor(region, color)
     region:SetTextColor(color.r, color.g, color.b)
 end
 
+local function fullWidth()
+    return LABEL_WIDTH + 2 * CELL_WIDTH + ns.Theme.spacing.gap / 2
+end
+
 local function showTooltip(cell)
     local hint
-    if cell.profileID and nameActions and nameActions.secondary and cell.state ~= true then
+    if cell.custom then
+        hint = L.PROFILE_MENU_HINT
+    elseif cell.profileID and cell.state ~= true then
         hint = cell.state == "secondary" and L.PROFILE_SECONDARY_ON or L.PROFILE_SECONDARY_HINT
     end
     ns.ProfileTooltip.show(cell, cell.describe and cell.describe(cell.profileID), hint)
+end
+
+local function openMenu(cell, anchor)
+    if cell.custom then
+        ns.ProfileActions.openCustom(cell.profileID, cell.label, cell, anchor)
+    elseif cell.profileID then
+        ns.ProfileActions.openProvided(cell.profileID)
+    end
 end
 
 local function newCell()
@@ -58,14 +65,13 @@ local function newCell()
     cell.text = cell:CreateFontString(nil, "OVERLAY", theme.fonts.small)
     cell.text:SetPoint("LEFT", 6, 0)
     cell.text:SetPoint("RIGHT", -6, 0)
-    cell.text:SetJustifyH("CENTER")
     cell.text:SetWordWrap(false)
     cell:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     cell:SetScript("OnClick", function(self, button)
         if button ~= "RightButton" then
             self.onSelect(self.profileID)
-        elseif self.profileID and nameActions and nameActions.secondary then
-            nameActions.secondary(self.profileID)
+        else
+            openMenu(self)
         end
     end)
     cell:SetScript("OnEnter", showTooltip)
@@ -76,22 +82,26 @@ local function newCell()
 end
 
 -- Case suivante, placée en (x, y) depuis le haut à gauche du tableau.
--- state : true (actif, vert), "secondary" (comparaison, bleu) ou faux.
-local function placeCell(x, y, width, text, state, id, onSelect, describe)
+-- entry = {id?, text, label?, active, secondary} ; opts = {custom, align}.
+local function placeCell(x, y, width, entry, onSelect, describe, opts)
     used = used + 1
     local cell = cells[used] or newCell()
     cells[used] = cell
     local theme = ns.Theme
+    local state = entry.active or (entry.secondary and "secondary")
     cell:ClearAllPoints()
     cell:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
     cell:SetWidth(width)
-    cell.text:SetText(text)
+    cell.text:SetJustifyH(opts and opts.align or "CENTER")
+    cell.text:SetText(state == true and ACTIVE_ICON .. " " .. entry.text or entry.text)
     local color = state == true and theme.colors.gain or state and theme.colors.instance or nil
     local tint = color or theme.colors.border
     cell.bg:SetColorTexture(tint.r, tint.g, tint.b, color and 0.35 or 0.1)
     setColor(cell.text, color or theme.colors.text)
-    cell.profileID, cell.onSelect, cell.describe, cell.state = id, onSelect, describe, state
+    cell.profileID, cell.label, cell.state = entry.id, entry.label, state
+    cell.onSelect, cell.describe, cell.custom = onSelect, describe, opts and opts.custom
     cell:Show()
+    return cell
 end
 
 local function fontString(pool, index, font)
@@ -106,136 +116,28 @@ local function fontString(pool, index, font)
     return text
 end
 
-local function actionButton(text, onClick)
+local function newMoreButton()
     local button = ns.Skin.button(frame)
-    button:SetSize(ACTION_WIDTH, CELL_HEIGHT)
-    button:SetText(text)
-    button:SetScript("OnClick", onClick)
+    button:SetSize(MORE_WIDTH, CELL_HEIGHT)
+    button:SetText(L.PROFILE_MORE)
+    button:SetScript("OnClick", function(self)
+        openMenu(self.cell, self)
+    end)
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L.PROFILE_MENU_HINT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     return button
 end
 
-local function disarm()
-    armedID = nil
-    for _, row in ipairs(actionRows) do
-        row.delete:SetText(L.PROFILE_DELETE)
-    end
-end
-
-local function closeNameBox()
-    editingID = nil
-    nameBox:ClearFocus()
-    nameBox:Hide()
-end
-
--- Garde le nom saisi ; false (champ laissé ouvert) si le nom est refusé.
-local function commitName()
-    if not editingID then
-        return true
-    end
-    if nameActions.rename(editingID, nameBox:GetText()) then
-        closeNameBox()
-        return true
-    end
-    return false
-end
-
-local function onRename(self)
-    if editingID == self.profileID then
-        commitName()
-        return
-    end
-    if committedID == self.profileID and GetTime() - committedAt < REOPEN_DELAY then
-        committedID = nil
-        return
-    end
-    disarm()
-    editingID = self.profileID
-    nameBox:ClearAllPoints()
-    nameBox:SetPoint("TOPLEFT", self.cell, "TOPLEFT", 6, 0)
-    nameBox:SetPoint("BOTTOMRIGHT", self.cell, "BOTTOMRIGHT", -2, 0)
-    nameBox:SetFrameLevel(self.cell:GetFrameLevel() + 5)
-    nameBox:SetText(self.label)
-    nameBox:Show()
-    nameBox:SetFocus()
-    nameBox:HighlightText()
-end
-
-local function onDelete(self)
-    if armedID == self.profileID then
-        disarm()
-        self.actions.delete(self.profileID)
-        return
-    end
-    disarm()
-    armedID = self.profileID
-    self:SetText(L.PROFILE_DELETE_CONFIRM)
-end
-
-local function onNameFocusLost()
-    local id = editingID
-    if not id then
-        return
-    end
-    if commitName() then
-        committedID, committedAt = id, GetTime()
-    else
-        closeNameBox()
-    end
-end
-
-local function createNameBox()
-    nameBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
-    nameBox:SetAutoFocus(false)
-    nameBox:SetMaxLetters(ns.Customs.NAME_MAX)
-    nameBox:SetScript("OnEnterPressed", commitName)
-    nameBox:SetScript("OnEscapePressed", closeNameBox)
-    nameBox:SetScript("OnEditFocusLost", onNameFocusLost)
-    nameBox:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(L.PROFILE_RENAME_HINT, 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    nameBox:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-    nameBox:Hide()
-end
-
--- Boutons Renommer / Supprimer à droite de la case qui vient d'être placée (cells[used]).
-local function placeActions(index, x, y, extra, actions)
-    local row = actionRows[index]
-    if not row then
-        row = { rename = actionButton(L.PROFILE_RENAME, onRename), delete = actionButton(L.PROFILE_DELETE, onDelete) }
-        actionRows[index] = row
-    end
-    local gap = ns.Theme.spacing.gap / 2
-    row.rename:ClearAllPoints()
-    row.rename:SetPoint("TOPLEFT", frame, "TOPLEFT", x + gap, y)
-    row.delete:ClearAllPoints()
-    row.delete:SetPoint("LEFT", row.rename, "RIGHT", gap, 0)
-    for _, button in ipairs({ row.rename, row.delete }) do
-        button.profileID, button.label, button.cell, button.actions = extra.id, extra.label, cells[used], actions
-        button:Show()
-    end
-    row.delete:SetText(armedID == extra.id and L.PROFILE_DELETE_CONFIRM or L.PROFILE_DELETE)
-end
-
-function ProfileGrid.create(parent)
-    frame = CreateFrame("Frame", nil, parent)
-    frame:SetSize(LABEL_WIDTH + 2 * CELL_WIDTH, 1)
-    createNameBox()
-    return frame
-end
-
-function ProfileGrid.render(grid, onSelect, describe, actions)
+local function placeHeaders(list, y)
     local theme = ns.Theme
     local gap = theme.spacing.gap / 2
-    used = 0
-    nameActions = actions
-    placeCell(0, 0, LABEL_WIDTH + 2 * CELL_WIDTH + gap, grid.auto.label, grid.auto.active, nil, onSelect,
-        describe)
-    local y = -(CELL_HEIGHT + theme.spacing.gap)
-    for index, phase in ipairs(grid.phases) do
+    for index, phase in ipairs(list.phases) do
         local column = fontString(columns, index, theme.fonts.small)
         column:ClearAllPoints()
         column:SetPoint("TOPLEFT", frame, "TOPLEFT", LABEL_WIDTH + (index - 1) * (CELL_WIDTH + gap), y)
@@ -244,54 +146,102 @@ function ProfileGrid.render(grid, onSelect, describe, actions)
         column:SetText(phase.label)
         setColor(column, theme.colors.muted)
     end
-    y = y - HEADER_HEIGHT
-    for row, spec in ipairs(grid.specs) do
+    return y - HEADER_HEIGHT
+end
+
+local function placeSpecs(list, y, onSelect, describe)
+    local theme = ns.Theme
+    local gap = theme.spacing.gap / 2
+    for row, spec in ipairs(list.specs) do
         local label = fontString(labels, row, theme.fonts.body)
         label:ClearAllPoints()
         label:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, y - 4)
         label:SetWidth(LABEL_WIDTH - gap)
         label:SetText(spec.label)
         setColor(label, theme.colors.text)
-        for index, phase in ipairs(grid.phases) do
+        for index, phase in ipairs(list.phases) do
             local cell = spec.cells[phase.key]
             if cell then
-                placeCell(LABEL_WIDTH + (index - 1) * (CELL_WIDTH + gap), y, CELL_WIDTH, phase.label,
-                    cell.active or (cell.secondary and "secondary"), cell.id, onSelect, describe)
+                placeCell(LABEL_WIDTH + (index - 1) * (CELL_WIDTH + gap), y, CELL_WIDTH, cell, onSelect, describe)
             end
         end
         y = y - CELL_HEIGHT - gap
     end
-    for row = #grid.specs + 1, #labels do
+    for row = #list.specs + 1, #labels do
         labels[row]:Hide()
     end
-    local shown, placed = {}, 0
-    for _, extra in ipairs(grid.extras) do
-        y = y - gap
-        local width = LABEL_WIDTH + 2 * CELL_WIDTH + gap
-        if actions then
-            width = width - 2 * (ACTION_WIDTH + gap)
-        end
-        placeCell(0, y, width, extra.label, extra.active or (extra.secondary and "secondary"), extra.id, onSelect,
-            describe)
-        if actions then
-            placed = placed + 1
-            placeActions(placed, width, y, extra, actions)
-            shown[extra.id] = true
-        end
-        y = y - CELL_HEIGHT
+    return y
+end
+
+local function placeExtras(list, y, onSelect, describe)
+    local theme = ns.Theme
+    local gap = theme.spacing.gap / 2
+    local shown = {}
+    mineText:SetShown(list.mineText ~= "")
+    if list.mineText ~= "" then
+        y = y - theme.spacing.gap
+        mineText:ClearAllPoints()
+        mineText:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, y)
+        mineText:SetText(list.mineText)
+        y = y - HEADER_HEIGHT
     end
-    for index = placed + 1, #actionRows do
-        actionRows[index].rename:Hide()
-        actionRows[index].delete:Hide()
+    local width = fullWidth() - MORE_WIDTH - gap
+    for index, extra in ipairs(list.extras) do
+        local cell = placeCell(0, y, width, extra, onSelect, describe, { custom = true, align = "LEFT" })
+        local more = moreButtons[index] or newMoreButton()
+        moreButtons[index] = more
+        more:ClearAllPoints()
+        more:SetPoint("TOPLEFT", frame, "TOPLEFT", width + gap, y)
+        more.cell = cell
+        more:Show()
+        shown[extra.id] = true
+        y = y - CELL_HEIGHT - gap
     end
-    if armedID and not shown[armedID] then
-        armedID = nil
+    for index = #list.extras + 1, #moreButtons do
+        moreButtons[index]:Hide()
     end
-    if editingID and not shown[editingID] then
-        closeNameBox()
-    end
+    ns.ProfileActions.sync(shown)
+    return y
+end
+
+function ProfileGrid.create(parent)
+    local theme = ns.Theme
+    frame = CreateFrame("Frame", nil, parent)
+    frame:SetSize(fullWidth(), 1)
+    mineText = frame:CreateFontString(nil, "OVERLAY", theme.fonts.small)
+    mineText:SetJustifyH("LEFT")
+    setColor(mineText, theme.colors.muted)
+    importButton = ns.Skin.button(frame)
+    importButton:SetHeight(IMPORT_HEIGHT)
+    importButton:SetScript("OnClick", ns.ProfileImport.toggle)
+    importPanel = ns.ProfileImport.create(frame)
+    importPanel:SetWidth(fullWidth())
+    ns.ProfileActions.create(frame)
+    return frame
+end
+
+function ProfileGrid.render(list, onSelect, describe)
+    local theme = ns.Theme
+    used = 0
+    placeCell(0, 0, fullWidth(), list.auto, onSelect, describe)
+    local y = placeHeaders(list, -(CELL_HEIGHT + theme.spacing.gap))
+    y = placeSpecs(list, y, onSelect, describe)
+    y = placeExtras(list, y, onSelect, describe)
     for index = used + 1, #cells do
         cells[index]:Hide()
+    end
+    y = y - theme.spacing.gap
+    importButton:ClearAllPoints()
+    importButton:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, y)
+    importButton:SetText(list.importText)
+    importButton:SetWidth(importButton:GetFontString():GetStringWidth() + 24)
+    y = y - IMPORT_HEIGHT
+    local panelHeight = ns.ProfileImport.render()
+    if panelHeight > 0 then
+        y = y - theme.spacing.gap
+        importPanel:ClearAllPoints()
+        importPanel:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, y)
+        y = y - panelHeight
     end
     local height = -y
     frame:SetHeight(height)

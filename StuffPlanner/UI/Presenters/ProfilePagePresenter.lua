@@ -19,6 +19,10 @@
 --     ctx = {base = profil de départ ?, editingID ?, saved = {order, caps} ?, draft = {order, caps}} ;
 --     dirty = draft diffère de saved (ordre ou plafonds) ; canSave = editingID et dirty et ordre non vide ;
 --     canSaveAs = ordre non vide ; confirmBack = dirty
+--   list(grid, get, auto?) -> grid (ProfilePresenter.grid) complété : auto.text = autoLabel(auto) ; text de
+--     chaque case (cellText, libellé de phase si vide) et de chaque extra (libellé), PROFILE_TAG_COMPARED si
+--     comparé ; mineText = L.PROFILE_MINE ("" sans profil personnel), importText = L.PROFILE_IMPORT_OPEN
+--   deleteEntries(label) -> menu de confirmation : titre PROFILE_DELETE_ASK, confirmDelete, cancel
 --   views(saved?) -> key, chips : sous-onglets weights, progress, alts (ns.Chips) ; vue inconnue -> weights
 
 local _, ns = ...
@@ -148,6 +152,38 @@ function ProfilePagePresenter.customEntries(ctx)
     add("export", L.PROFILE_EXPORT)
     add("delete", L.PROFILE_DELETE)
     return entries
+end
+
+local function tagged(text, secondary)
+    return secondary and L.PROFILE_TAG_COMPARED:format(text) or text
+end
+
+function ProfilePagePresenter.list(grid, get, auto)
+    grid.auto.text = ProfilePagePresenter.autoLabel(auto)
+    local labels = {}
+    for _, phase in ipairs(grid.phases) do
+        labels[phase.key] = phase.label
+    end
+    for _, spec in ipairs(grid.specs) do
+        for key, cell in pairs(spec.cells) do
+            local text = ProfilePagePresenter.cellText(get(cell.id))
+            cell.text = tagged(text ~= "" and text or labels[key], cell.secondary)
+        end
+    end
+    for _, extra in ipairs(grid.extras) do
+        extra.text = tagged(extra.label, extra.secondary)
+    end
+    grid.mineText = #grid.extras > 0 and L.PROFILE_MINE or ""
+    grid.importText = L.PROFILE_IMPORT_OPEN
+    return grid
+end
+
+function ProfilePagePresenter.deleteEntries(label)
+    return {
+        { header = true, label = L.PROFILE_DELETE_ASK:format(label) },
+        { key = "confirmDelete", label = L.PROFILE_DELETE_YES },
+        { key = "cancel", label = L.PROFILE_DELETE_NO },
+    }
 end
 
 local function sameOrder(a, b)
