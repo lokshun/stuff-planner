@@ -14,6 +14,7 @@
 --     ctx = {base = profil de départ ?, editingID ?, saved = {order, caps} ?, draft = {order, caps}} ;
 --     dirty = draft diffère de saved (ordre ou plafonds) ; canSave = editingID et dirty et ordre non vide ;
 --     canSaveAs = ordre non vide ; confirmBack = dirty
+--   views(saved?) -> key, chips : sous-onglets weights, progress, alts (ns.Chips) ; vue inconnue -> weights
 
 local _, ns = ...
 
@@ -164,4 +165,24 @@ function ProfilePagePresenter.editorState(ctx)
         canSaveAs = #order > 0,
         confirmBack = dirty,
     }
+end
+
+local VIEWS = {
+    { key = "weights", label = "PROFILE_VIEW_WEIGHTS" },
+    { key = "progress", label = "PROFILE_VIEW_PROGRESS" },
+    { key = "alts", label = "PROFILE_VIEW_CHARACTERS" },
+}
+
+function ProfilePagePresenter.views(saved)
+    local key = VIEWS[1].key
+    for _, view in ipairs(VIEWS) do
+        if view.key == saved then
+            key = saved
+        end
+    end
+    local chips = {}
+    for index, view in ipairs(VIEWS) do
+        chips[index] = { key = view.key, label = L[view.label], active = view.key == key }
+    end
+    return key, chips
 end

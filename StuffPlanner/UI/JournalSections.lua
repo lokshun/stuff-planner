@@ -1,27 +1,19 @@
 -- CONTRAT
--- Deux sections de la page Profil, reprises de l'ancienne page Journal : « Progression » (ns.HistoryChart : score
--- par niveau, dernières améliorations ; clé ui.journalProgress, ouverte par défaut) et « Autres personnages »
--- (AltListPresenter : personnages du royaume et objets échangeables des sacs qui leur iraient ; clé
--- ui.journalAlts, repliée par défaut). Cadres seulement. Charger après MainFrame.lua, Section.lua, ItemRow.lua,
+-- Deux vues de la page Profil, reprises de l'ancienne page Journal : « Progression » (ns.HistoryChart : score
+-- par niveau, dernières améliorations) et « Personnages » (AltListPresenter : personnages du royaume et objets
+-- échangeables des sacs qui leur iraient). Cadres seulement. Charger après MainFrame.lua, ItemRow.lua,
 -- HistoryChart.lua, AltListPresenter.lua, Alts.lua, LiveItem.lua, avant ProfileTab.lua.
---   ns.JournalSections.PROGRESS -> spec de la section Progression (ns.Section)
---   ns.JournalSections.create(parent) -> {{spec, title, body, render}...} : corps à placer par l'appelant
---     (TOPLEFT, largeur du parent) ; render() -> hauteur du corps (pixels)
--- Affichage de parent : History.record(). Commande /splan journal : Profil déroulé sur Progression
+--   ns.JournalSections.create(parent) -> {progress = {body, render}, alts = {body, render}} : corps à placer
+--     et montrer par l'appelant (TOPLEFT, largeur du parent) ; render() -> hauteur du corps (pixels)
+-- Affichage de parent : History.record(). Commande /splan journal : Profil sur la vue Progression
 -- (MainFrame.show("journal")), ou fermeture si Profil est déjà affiché. Rafraîchi par ns.MainFrame.refresh sur
--- SP_HISTORY_CHANGED, SP_PROFILE_CHANGED et BAG_UPDATE_DELAYED (Autres personnages affichée).
+-- SP_HISTORY_CHANGED, SP_PROFILE_CHANGED et BAG_UPDATE_DELAYED (Personnages affichée).
 -- Objets : clic = source, clic droit = menu.
 
 local _, ns = ...
 
-local L = ns.L
-
 local JournalSections = {}
 ns.JournalSections = JournalSections
-
-local PROGRESS = { key = "journalProgress", open = true }
-local ALTS = { key = "journalAlts" }
-JournalSections.PROGRESS = PROGRESS
 
 local ROW_HEIGHT = 24
 local NOTE_HEIGHT = 30
@@ -124,8 +116,8 @@ function JournalSections.create(parent)
     end)
     ns.History.record()
     return {
-        { spec = PROGRESS, title = L.JOURNAL_PROGRESS, body = chart, render = renderProgress },
-        { spec = ALTS, title = L.ALTS_TITLE, body = altsBody, render = renderAlts },
+        progress = { body = chart, render = renderProgress },
+        alts = { body = altsBody, render = renderAlts },
     }
 end
 

@@ -1,16 +1,16 @@
 -- CONTRAT
--- Onglet « Profil », contenu défilant (UIPanelScrollFrameTemplate, barre cachée quand tout tient) :
--- résumé du profil actif (ns.ProfileSummary ; « Modifier » ouvre « Mes stats » et y défile ; « Comparer… »
--- ouvre la liste des profils (RowMenuPresenter.compareEntries, Profiles.setSecondary), profil comparé affiché), puis
--- sections ns.Section repliables : choix du profil (ns.ProfileGrid, ouverte par défaut),
--- « Mes stats » (ns.PriorityList), Progression et Autres personnages (ns.JournalSections), réglages avancés
--- (poids du profil actif en barres ns.WeightBars, import/export d'une chaîne ProfileIO). Sections indépendantes.
--- MainFrame.show("journal") : Progression dépliée et amenée en haut.
--- Charger après MainFrame.lua, Profiles/Manager.lua, ProfileIO.lua, ProfilePresenter.lua,
--- PriorityList.lua, ProfileGrid.lua, ProfileSummary.lua, WeightBars.lua et JournalSections.lua.
--- S'inscrit par ns.MainFrame.addTab("profile", …) ; rafraîchi par ns.MainFrame.refresh
--- (SP_PROFILE_CHANGED abonné par ZoneTab). Repli sauvegardé dans StuffPlannerDB.ui.profileGrid
--- (false = replié), profileStats et profileAdvanced (true = ouvert).
+-- Onglet « Profil » : sous-onglets ns.Chips Poids / Progression / Personnages (ProfilePagePresenter.views,
+-- vue gardée dans StuffPlannerDB.ui.profileView), contenu défilant (UIPanelScrollFrameTemplate, barre cachée
+-- quand tout tient), position de défilement gardée par vue pendant la session.
+-- Poids : résumé du profil actif (ns.ProfileSummary ; « Modifier » ouvre « Mes stats » et y défile ;
+-- « Comparer… » : RowMenuPresenter.compareEntries, Profiles.setSecondary), puis sections ns.Section
+-- repliables : choix du profil (ns.ProfileGrid, ouverte par défaut), « Mes stats » (ns.PriorityList),
+-- réglages avancés (ns.WeightBars, import/export ProfileIO). Progression et Personnages : ns.JournalSections.
+-- MainFrame.show("journal") : vue Progression, en haut.
+-- Charger après MainFrame.lua, Chips.lua, Profiles/Manager.lua, ProfileIO.lua, ProfilePresenter.lua,
+-- ProfilePagePresenter.lua, PriorityList.lua, ProfileGrid.lua, ProfileSummary.lua, WeightBars.lua et
+-- JournalSections.lua. S'inscrit par ns.MainFrame.addTab("profile", …) ; rafraîchi par ns.MainFrame.refresh.
+-- Repli sauvegardé dans StuffPlannerDB.ui.profileGrid (false = replié), profileStats et profileAdvanced.
 
 local _, ns = ...
 
@@ -21,8 +21,9 @@ local SCROLLBAR_SPACE = 24
 local IO_HEIGHT = 140 -- consigne, champ, boutons et message sous les barres
 local STATS = { key = "profileStats" }
 
-local scroll, content, summaryFrame
+local scroll, content, weightsFrame, summaryFrame, viewBar, views
 local sections = {}
+local scrolls = {}
 local gridFrame, statsSection, advanced, barsFrame, ioBox, statusText
 
 local function setColor(region, color)
@@ -119,7 +120,7 @@ local function renderAdvanced()
     return height
 end
 
-local function refresh()
+local function renderWeights()
     local theme = ns.Theme
     local summary = ns.ProfilePresenter.summary(ns.Profiles.active())
     local y = -(ns.ProfileSummary.render(summary, compareText()) + theme.spacing.gap)
@@ -131,27 +132,50 @@ local function refresh()
         section.body:SetShown(open)
         if open then
             section.body:ClearAllPoints()
-            section.body:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
+            section.body:SetPoint("TOPLEFT", weightsFrame, "TOPLEFT", 0, y)
             y = y - section.render() - theme.spacing.gap
         end
     end
-    content:SetHeight(math.max(1, -y))
+    weightsFrame:SetHeight(math.max(1, -y))
+    return -y
+end
+
+local currentView, showView
+
+local function refresh()
+    local key, chips = ns.ProfilePagePresenter.views(ns.DB.peek("account", "ui", "profileView"))
+    currentView = key
+    viewBar:render(chips, showView)
+    weightsFrame:SetShown(key == "weights")
+    for name, view in pairs(views) do
+        view.body:SetShown(name == key)
+        view.body:SetPoint("TOPLEFT")
+    end
+    content:SetHeight(math.max(1, key == "weights" and renderWeights() or views[key].render()))
+end
+
+-- Change de vue ; offset nil = position gardée de la vue (sous-onglet), 0 = en haut (/splan journal).
+function showView(key, offset)
+    scrolls[currentView or key] = scroll:GetVerticalScroll()
+    ns.DB.account("ui").profileView = key
+    refresh()
+    scroll:UpdateScrollChildRect()
+    scroll:SetVerticalScroll(math.min(offset or scrolls[key] or 0, scroll:GetVerticalScrollRange()))
 end
 
 local function addSection(spec, title, body, render)
     spec.title = title
-    local section = ns.Section.new(content, spec, refresh)
+    local section = ns.Section.new(weightsFrame, spec, refresh)
     section.key, section.body, section.render = spec.key, body, render
     sections[#sections + 1] = section
 end
 
--- Ouvre une section et fait défiler jusqu'à son en-tête (« Modifier » du résumé, /splan journal).
+-- Ouvre une section de la vue Poids et fait défiler jusqu'à son en-tête (« Modifier » du résumé).
 local function reveal(spec)
     ns.Section.setOpen(spec, true)
-    refresh()
+    showView("weights", 0)
     for _, section in ipairs(sections) do
         if section.key == spec.key then
-            scroll:UpdateScrollChildRect()
             scroll:SetVerticalScroll(math.min(section.top, scroll:GetVerticalScrollRange()))
         end
     end
@@ -205,8 +229,8 @@ end
 
 local function createAdvanced()
     local theme = ns.Theme
-    advanced = CreateFrame("Frame", nil, content)
-    advanced:SetWidth(content:GetWidth())
+    advanced = CreateFrame("Frame", nil, weightsFrame)
+    advanced:SetWidth(weightsFrame:GetWidth())
     barsFrame = ns.WeightBars.create(advanced)
     barsFrame:SetPoint("TOPLEFT")
     local hint = advanced:CreateFontString(nil, "OVERLAY", theme.fonts.small)
@@ -233,23 +257,26 @@ end
 
 local function create(parent)
     local panel = CreateFrame("Frame", nil, parent)
+    viewBar = ns.Chips.new(panel)
+    viewBar.frame:SetPoint("TOPLEFT")
     scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT")
+    scroll:SetPoint("TOPLEFT", 0, -(ns.Chips.HEIGHT + ns.Theme.spacing.gap))
     scroll:SetPoint("BOTTOMRIGHT", -SCROLLBAR_SPACE, 0)
     scroll.scrollBarHideable = true
     content = CreateFrame("Frame", nil, scroll)
     content:SetSize(ns.WeightBars.WIDTH, 1)
     scroll:SetScrollChild(content)
-    summaryFrame = ns.ProfileSummary.create(content, editStats, openCompare)
+    weightsFrame = CreateFrame("Frame", nil, content)
+    weightsFrame:SetPoint("TOPLEFT")
+    weightsFrame:SetWidth(content:GetWidth())
+    summaryFrame = ns.ProfileSummary.create(weightsFrame, editStats, openCompare)
     summaryFrame:SetPoint("TOPLEFT")
-    gridFrame = ns.ProfileGrid.create(content)
+    gridFrame = ns.ProfileGrid.create(weightsFrame)
     addSection({ key = "profileGrid", open = true }, L.PROFILE_HEADER, gridFrame, renderGrid)
-    statsSection = ns.PriorityList.create(content)
-    statsSection:SetWidth(content:GetWidth())
+    statsSection = ns.PriorityList.create(weightsFrame)
+    statsSection:SetWidth(weightsFrame:GetWidth())
     addSection(STATS, L.PROFILE_MY_STATS, statsSection, renderStats)
-    for _, journal in ipairs(ns.JournalSections.create(content)) do
-        addSection(journal.spec, journal.title, journal.body, journal.render)
-    end
+    views = ns.JournalSections.create(content)
     createAdvanced()
     addSection({ key = "profileAdvanced" }, L.PROFILE_ADVANCED, advanced, renderAdvanced)
     return panel
@@ -260,5 +287,5 @@ ns.MainFrame.addTab("profile", {
 })
 
 ns.MainFrame.onReveal("journal", function()
-    reveal(ns.JournalSections.PROGRESS)
+    showView("progress", 0)
 end)
