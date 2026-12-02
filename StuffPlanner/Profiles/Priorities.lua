@@ -1,13 +1,14 @@
 -- CONTRAT
 -- Priorités de stats : l'utilisateur classe ses stats, on en déduit des poids. Pur : aucun appel
 -- à l'API WoW. Charger après Engine/StatKeys.lua.
---   ns.Priorities.MAX = 10 ; DECAY = 0.7
---   toWeights(order) -> {KEY = DECAY^(rang-1)} (1re stat = 1, décroissance géométrique, jamais nul)
---     | nil, code, détail? ; codes : EMPTY, TOO_MANY, STAT (détail = clé), DUPLICATE (détail = clé)
---   fromWeights(weights) -> order : clés connues de poids > 0, poids décroissant puis clé, MAX au plus
+--   ns.Priorities.DECAY = 0.7 ; FLOOR = 0.1 ; aucune limite de nombre de stats
+--   decay(n) -> max(DECAY, FLOOR^(1/(n-1))) : 0,7 jusqu'à 7 stats, au-delà la n-ième garde FLOOR
+--   toWeights(order) -> {KEY = decay(#order)^(rang-1)} (1re stat = 1, décroissance géométrique, jamais nul)
+--     | nil, code, détail? ; codes : EMPTY, STAT (détail = clé), DUPLICATE (détail = clé)
+--   fromWeights(weights) -> order : clés connues de poids > 0, poids décroissant puis clé
 --   move(order, index, delta) -> copie, rang index échangé avec index + delta (bornes : inchangée)
 --   remove(order, index) -> copie sans ce rang ; add(order, key) -> copie avec key en dernier
---     (doublon, clé inconnue ou liste pleine : copie inchangée)
+--     (doublon ou clé inconnue : copie inchangée)
 --   candidates(order) -> clés absentes de order, dans l'ordre de ns.StatKeyList
 --   CAPPABLE = {HIT, HIT_DW, SPELL_HIT, EXPERTISE, AVOID_CRIT = true} : seuls plafonds gérés par le moteur (en %)
 --   parseCap(text) -> plafond (0 à 100, arrondi au dixième) | nil, code ; virgule décimale admise ;
@@ -20,8 +21,8 @@ local _, ns = ...
 local Priorities = {}
 ns.Priorities = Priorities
 
-Priorities.MAX = 10
 Priorities.DECAY = 0.7
+Priorities.FLOOR = 0.1
 Priorities.CAPPABLE = { HIT = true, HIT_DW = true, SPELL_HIT = true, EXPERTISE = true, AVOID_CRIT = true }
 
 local MAX_CAP = 100
@@ -63,6 +64,13 @@ function Priorities.parseCap(text)
     return math.floor(value * 10 + 0.5) / 10
 end
 
+function Priorities.decay(n)
+    if type(n) ~= "number" or n <= 1 then
+        return Priorities.DECAY
+    end
+    return math.max(Priorities.DECAY, Priorities.FLOOR ^ (1 / (n - 1)))
+end
+
 local function known(key)
     return type(key) == "string" and rawget(ns.StatKeys, key) ~= nil
 end
@@ -79,9 +87,7 @@ function Priorities.toWeights(order)
     if type(order) ~= "table" or #order == 0 then
         return nil, "EMPTY"
     end
-    if #order > Priorities.MAX then
-        return nil, "TOO_MANY"
-    end
+    local decay = Priorities.decay(#order)
     local weights = {}
     for rank, key in ipairs(order) do
         if not known(key) then
@@ -90,7 +96,7 @@ function Priorities.toWeights(order)
         if weights[key] then
             return nil, "DUPLICATE", key
         end
-        weights[key] = Priorities.DECAY ^ (rank - 1)
+        weights[key] = decay ^ (rank - 1)
     end
     return weights
 end
@@ -108,9 +114,6 @@ function Priorities.fromWeights(weights)
         end
         return a < b
     end)
-    for i = #order, Priorities.MAX + 1, -1 do
-        order[i] = nil
-    end
     return order
 end
 
@@ -142,7 +145,7 @@ end
 
 function Priorities.add(order, key)
     local result = copy(order)
-    if known(key) and #result < Priorities.MAX and not contains(result, key) then
+    if known(key) and not contains(result, key) then
         result[#result + 1] = key
     end
     return result

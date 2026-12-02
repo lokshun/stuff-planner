@@ -1,10 +1,10 @@
 -- CONTRAT
--- Section « Mes stats » de l'onglet Profil : l'utilisateur classe jusqu'à 10 stats, l'addon en
+-- Section « Mes stats » de l'onglet Profil : l'utilisateur classe autant de stats qu'il veut, l'addon en
 -- déduit les poids (ns.Priorities). Charger après Profiles/Priorities.lua, ProfilePresenter.lua,
 -- StatPicker.lua et PriorityRows.lua (lignes, plafonds HIT et SPELL_HIT saisis en %, préremplis à l'ajout
 -- par Priorities.defaultCap).
---   ns.PriorityList.HEIGHT -> hauteur de la section (pixels)
---   ns.PriorityList.create(parent) -> frame ; refresh() redessine (sans effet avant create)
+--   ns.PriorityList.create(parent) -> frame ; refresh() -> hauteur (pixels) : redessine, lignes en pool,
+--     hauteur selon le nombre de stats ; aide « le poids baisse de N % » (Priorities.decay) ; 0 avant create
 -- Brouillon local : ordre du profil actif (order s'il vient des priorités, sinon poids décroissants)
 -- et plafonds de ce profil ; repris tant qu'il n'a pas été modifié. Ajouter (menu ns.StatPicker, groupé),
 -- flèches haut/bas, x, « Partir du profil de la spé » (Profiles.baseID), « Appliquer » -> Profiles.saveCustom :
@@ -22,8 +22,6 @@ ns.PriorityList = PriorityList
 local ROW_HEIGHT = ns.PriorityRows.ROW_HEIGHT
 local BUTTON_HEIGHT = 22
 local ARROW_SIZE = ns.PriorityRows.ARROW_SIZE
-
-PriorityList.HEIGHT = 14 + ns.Priorities.MAX * ROW_HEIGHT + 2 * BUTTON_HEIGHT + 14 + 5 * 6
 
 local section, hint, addButton, saveNewButton, statusText
 local rows = {}
@@ -104,9 +102,20 @@ local function row(index)
     return line
 end
 
-local function renderAdd()
-    local full = #draft.order >= ns.Priorities.MAX
-    addButton:SetEnabled(not full and #ns.Priorities.candidates(draft.order) > 0)
+local STATUS_HEIGHT = 14
+
+-- Aide, lignes visibles, bouton « Ajouter » sous la dernière ; rend la hauteur de la section.
+local function layout(count)
+    local gap = ns.Theme.spacing.gap
+    local decay = ns.Priorities.decay(count)
+    hint:SetText(L.PRIORITY_HINT .. " " .. L.PRIORITY_DECAY:format(math.floor((1 - decay) * 100 + 0.5)))
+    local rowsHeight = count * ROW_HEIGHT
+    addButton:ClearAllPoints()
+    addButton:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -2 * gap - rowsHeight)
+    addButton:SetEnabled(#ns.Priorities.candidates(draft.order) > 0)
+    local height = hint:GetStringHeight() + rowsHeight + 2 * BUTTON_HEIGHT + STATUS_HEIGHT + 5 * gap
+    section:SetHeight(height)
+    return height
 end
 
 -- Stat plafonnable ajoutée sans plafond : celui du profil de spé, sinon la valeur connue de sa phase.
@@ -167,7 +176,7 @@ end
 
 function PriorityList.refresh()
     if not section then
-        return
+        return 0
     end
     local active = ns.Profiles.active()
     saveNewButton:SetShown(activeCustomID() ~= nil)
@@ -177,22 +186,19 @@ function PriorityList.refresh()
     local order = draft.order
     local presented = ns.ProfilePresenter.priorityRows(order, ns.Priorities.toWeights(order), draft.caps,
         ns.Priorities.CAPPABLE)
-    for i = 1, ns.Priorities.MAX do
+    for i = 1, math.max(#rows, #order) do
         ns.PriorityRows.render(row(i), presented[i], #order)
     end
-    renderAdd()
+    return layout(#order)
 end
 
 function PriorityList.create(parent)
     local theme = ns.Theme
     section = CreateFrame("Frame", nil, parent)
-    section:SetHeight(PriorityList.HEIGHT)
     hint = section:CreateFontString(nil, "OVERLAY", theme.fonts.small)
     hint:SetPoint("TOPLEFT")
     hint:SetPoint("RIGHT")
     hint:SetJustifyH("LEFT")
-    hint:SetText(L.PRIORITY_HINT)
-    local rowsBottom = -(14 + 2 * theme.spacing.gap + ns.Priorities.MAX * ROW_HEIGHT)
     addButton = button(section, L.PRIORITY_ADD, onAdd)
     addButton:SetWidth(addButton:GetWidth() + ARROW_SIZE + 4)
     addButton:GetFontString():SetPoint("CENTER", -(ARROW_SIZE + 4) / 2, 0)
@@ -201,7 +207,6 @@ function PriorityList.create(parent)
     addArrow:SetPoint("RIGHT", -8, 0)
     addArrow:SetTexture(ns.PriorityRows.ARROW_TEXTURE)
     addArrow:SetTexCoord(unpack(ns.PriorityRows.ARROW_DOWN))
-    addButton:SetPoint("TOPLEFT", 0, rowsBottom)
     local fromSpec = button(section, L.PRIORITY_FROM_SPEC, onFromSpec)
     fromSpec:SetPoint("TOPLEFT", addButton, "BOTTOMLEFT", 0, -theme.spacing.gap)
     local apply = button(section, L.PRIORITY_APPLY, onApply)

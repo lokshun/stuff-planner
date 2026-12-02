@@ -108,8 +108,7 @@ local function renderGrid()
 end
 
 local function renderStats()
-    ns.PriorityList.refresh()
-    return ns.PriorityList.HEIGHT
+    return ns.PriorityList.refresh()
 end
 
 local function renderAdvanced()
@@ -246,7 +245,7 @@ local function create(parent)
     gridFrame = ns.ProfileGrid.create(content)
     addSection({ key = "profileGrid", open = true }, L.PROFILE_HEADER, gridFrame, renderGrid)
     statsSection = ns.PriorityList.create(content)
-    statsSection:SetSize(content:GetWidth(), ns.PriorityList.HEIGHT)
+    statsSection:SetWidth(content:GetWidth())
     addSection(STATS, L.PROFILE_MY_STATS, statsSection, renderStats)
     for _, journal in ipairs(ns.JournalSections.create(content)) do
         addSection(journal.spec, journal.title, journal.body, journal.render)
