@@ -13,8 +13,9 @@ Players reported items suggested as upgrades that were not. This release reworks
 - Against a worn two-hander, a one-hand weapon is compared together with the best partner for the other hand
   (from your bags or the candidates), shown as "with <item>".
 - Expertise and armor penetration are now read and scored (expertise capped at 6.5 % at level 60).
-- Hit, crit and other percentage stats are worth less at low level in the default leveling profiles, as on
-  ratings give a smaller percentage below 60.
+- Hit, crit and other percentage stats are worth less at low level in the default leveling profiles: ratings
+  convert at a fixed rate (14 crit rating = 1 % at any level), but 1 % of crit or hit adds less damage at low
+  level than primary stats do.
 - Stats of every equipped item are read from the game, so the comparison starts from what you really wear.
 - Upgrade threshold: a gain below 1 % of the replaced item's score (and below half a point) counts as
   "~ equivalent" and is no longer suggested. Settings › Route › Upgrade threshold (0 to 5 %). Percentages are now

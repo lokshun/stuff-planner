@@ -1,6 +1,6 @@
 -- CONTRAT
 -- Échelle de niveau des stats offensives en % pour les profils par défaut « leveling ». Pur : aucun appel à
--- l'API WoW. Hypothèse WoWSims : cotes par % constantes quel que soit le niveau (API_NOTES) ; 1 % de critique
+-- l'API WoW. Cotes par % constantes quel que soit le niveau (vérifié en jeu, API_NOTES) ; 1 % de critique
 -- ou de toucher rapporte moins de dégâts à bas niveau, les stats de base gardent leur valeur.
 --   ns.LevelScale.KEYS = {HIT, HIT_DW, SPELL_HIT, CRIT, SPELL_CRIT, HASTE, EXPERTISE = true}
 --   ns.LevelScale.factor(level) -> clamp((level / 60)^1,8 ; 0,1 ; 1) ; level nil : 0,1

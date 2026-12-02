@@ -108,8 +108,9 @@ Priority    = (Gain × item lifetime + α · XP) / effort
 
 - Weights come from the WoWSims Forever presets for your spec (or your own profile); weapon damage has its own
   weight for the main hand, the off hand and ranged.
-- Hit and expertise caps are handled at the margin: hit above the cap is worth nothing. In the default leveling
-  profiles, percentage stats are scaled down with your level.
+- Hit and expertise caps are handled at the margin: hit above the cap is worth nothing. Ratings convert at a fixed
+  rate at any level; in the default leveling profiles, percentage stats are scaled down with your level, as 1 %
+  is worth less damage at low level.
 - The replaced item is what you really wear, its stats read from the game. Rings and trinkets are compared to the
   weaker worn one; against a two-hander, a one-hand weapon is paired with the best item for the other hand.
 - Gains below the upgrade threshold (1 % of the replaced score, half a point minimum) count as equivalent.
