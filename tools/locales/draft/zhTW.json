@@ -552,5 +552,11 @@
   "OPTION_SCORING_BESTARMOR": "僅主護甲類型",
   "OPTION_SCORING_BESTARMOR_TIP": "非主護甲類型的護甲（戰士和聖騎士40級起為鎧甲，獵人和薩滿40級起為鎖甲，盜賊和德魯伊為皮甲，施法者為布甲）不列入提升列表。滑鼠提示和任務頁面仍顯示其提升。",
   "TAG_OFF_ARMOR": "次要護甲類型",
-  "TOOLTIP_OFF_ARMOR": "%s（次要護甲類型）"
+  "TOOLTIP_OFF_ARMOR": "%s（次要護甲類型）",
+  "OPTION_SCORING_DISPLAY": "收益顯示為",
+  "OPTIONS_GAIN_POINTS": "分數",
+  "OPTIONS_GAIN_PERCENT": "佔已裝備的比例",
+  "OPTION_SCORING_DISPLAY_TIP": "分數：物品帶來的評分。比例：該收益相對你身上全部裝備評分的比例（+2% = 裝備提升百分之二）。拾取提醒的門檻仍以分數計。",
+  "PIN_IN_LOG": "已在任務日誌中",
+  "PIN_NOT_IN_LOG": "尚未接取"
 }

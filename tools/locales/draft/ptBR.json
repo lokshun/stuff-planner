@@ -552,5 +552,11 @@
   "OPTION_SCORING_BESTARMOR": "Só o tipo de armadura principal",
   "OPTION_SCORING_BESTARMOR_TIP": "Peças de armadura de outro tipo que o principal (placas para guerreiros e paladinos a partir do 40, malha para caçadores e xamãs a partir do 40, couro para ladinos e druidas, tecido para conjuradores) ficam fora das listas de melhorias. Dicas e fichas de missão ainda mostram o ganho.",
   "TAG_OFF_ARMOR": "Tipo de armadura secundário",
-  "TOOLTIP_OFF_ARMOR": "%s (tipo de armadura secundário)"
+  "TOOLTIP_OFF_ARMOR": "%s (tipo de armadura secundário)",
+  "OPTION_SCORING_DISPLAY": "Mostrar ganhos em",
+  "OPTIONS_GAIN_POINTS": "Pontos",
+  "OPTIONS_GAIN_PERCENT": "Porcentagem do equipamento usado",
+  "OPTION_SCORING_DISPLAY_TIP": "Pontos: pontuação ganha com o item. Porcentagem: esse ganho em relação à pontuação de tudo o que você usa (+2% = seu equipamento melhora dois por cento). O limite do alerta de saque continua em pontos.",
+  "PIN_IN_LOG": "No seu registro de missões",
+  "PIN_NOT_IN_LOG": "Ainda não aceita"
 }

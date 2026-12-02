@@ -5,7 +5,7 @@
 --     sans profil secondaire : nil ; live (LiveItem.fields) : Scoring.deltaFields(live, player, profil, data,
 --     live.key) ; sinon Results.secondaryDelta(itemID) ; name = ProfilePresenter.shortName(profil)
 --   ns.SecondaryGain.text(delta, name) -> « +3,1 (Soin) » (points) | nil si gain ≤ 0
---   ns.SecondaryGain.value(delta) -> « +3,1 » (Format.points)
+--   ns.SecondaryGain.value(delta) -> « +3,1 » (Format.gain : points ou %)
 --   ns.SecondaryGain.color(delta) -> Theme.colors.instance si gain > 0, sinon muted
 --   ns.SecondaryGain.keep(delta, name) -> L.KEEP_FOR (nom) | nil si gain ≤ 0
 
@@ -45,7 +45,7 @@ function SecondaryGain.text(delta, name)
 end
 
 function SecondaryGain.value(delta)
-    return ns.Format.points(delta.abs)
+    return ns.Format.gain(delta)
 end
 
 function SecondaryGain.color(delta)

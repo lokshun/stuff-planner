@@ -21,6 +21,8 @@ there. The page is rebuilt around one question: which profile scores my items, a
   Cancel and Reset to spec. Each row shows its weight as a bar. Leaving with unsaved changes asks first.
 - No limit on the number of ranked stats any more: each rank lowers the weight by a fixed share, with a floor.
 - The "Advanced settings" and "My stats" sections are gone: their content lives in the card and the editor.
+- New setting (Planner section): show gains in points or as a percentage of your total equipped score, everywhere
+  a gain is shown (lists, tooltips, badges, loot alert, zone toast, dungeons, `/splan best`).
 
 ## 2.6.0 — unreleased
 

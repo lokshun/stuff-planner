@@ -6,7 +6,7 @@
 --     Scoring.setMinPct (cache des deltas vidé).
 --   ns.Threshold.apply(delta, before, player, profile, data) -> delta modifié sur place :
 --     0 < abs < max(MIN_POINTS, minPct % de before) : abs = 0, marginal = true (« ~ équivalent ») ;
---     pct = abs / Totals.equipped(player, profile) * 100, nil si ce total vaut 0 ;
+--     pct = abs / Totals.equipped(player, profile) * 100, nil si ce total vaut 0 ; total = ce total (Format.gain) ;
 --     empty = true si before vaut 0 (emplacement vide ou objet porté sans valeur).
 --   ns.Threshold.reset() -> oublie les totaux portés gardés (par instantané et profil).
 --   MIN_POINTS = 0,5 : plancher du seuil en points.
@@ -61,6 +61,7 @@ function Threshold.apply(delta, before, player, profile, data)
     end
     local total = equippedTotal(player, profile, data)
     delta.pct = total > 0 and delta.abs / total * 100 or nil
+    delta.total = total
     delta.empty = before == 0 or nil
     return delta
 end

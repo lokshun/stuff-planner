@@ -551,5 +551,11 @@
   "OPTION_SCORING_BESTARMOR": "주 방어구 유형만",
   "OPTION_SCORING_BESTARMOR_TIP": "주 유형이 아닌 방어구(전사·성기사는 40부터 판금, 사냥꾼·주술사는 40부터 사슬, 도적·드루이드는 가죽, 주문시전자는 천)는 향상 목록에서 제외됩니다. 툴팁과 퀘스트 정보에는 이득이 계속 표시됩니다.",
   "TAG_OFF_ARMOR": "보조 방어구 유형",
-  "TOOLTIP_OFF_ARMOR": "%s (보조 방어구 유형)"
+  "TOOLTIP_OFF_ARMOR": "%s (보조 방어구 유형)",
+  "OPTION_SCORING_DISPLAY": "이득 표시 방식",
+  "OPTIONS_GAIN_POINTS": "점수",
+  "OPTIONS_GAIN_PERCENT": "착용 장비 대비 비율",
+  "OPTION_SCORING_DISPLAY_TIP": "점수: 아이템으로 얻는 점수. 비율: 그 이득을 착용 중인 모든 장비 점수와 비교한 값 (+2% = 장비가 2퍼센트 좋아짐). 전리품 알림 기준은 계속 점수로 표시됩니다.",
+  "PIN_IN_LOG": "퀘스트 목록에 있음",
+  "PIN_NOT_IN_LOG": "아직 수락하지 않음"
 }

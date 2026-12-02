@@ -5,7 +5,7 @@
 --     entry = {itemID, source = {type, id, chance}?, delta = {abs, pct}?, questState?, condition?} ; source comme
 --       Data.sourcesOf ; condition : ligne de Planner.rank ; data = façade DataProvider (item, quest)
 --     row = {itemID, name, icon, quality, nameColor,
---            arrow ("▲" | "▼" | ""), gainText (points, signe, 2 déc. sous 1, "" sans delta), gainColor,
+--            arrow ("▲" | "▼" | ""), gainText (Format.gain : points ou %, "" sans delta), gainColor,
 --            sourceKind (type de source | nil), sourceText ("" sans source),
 --            originText (quête : questOrigin, « Suite de quêtes : nom » ou « Quête : nom » ; sinon sourceText),
 --            unconfirmed (bool), badge (L.BADGE_UNCONFIRMED | nil), badgeColor,
@@ -60,7 +60,7 @@ function RowPresenter.gain(delta)
         return "", "", theme.colors.neutral
     end
     local abs = delta.abs
-    local text = ns.Format.points(delta.offArmor or abs)
+    local text = ns.Format.gain(delta, delta.offArmor or abs)
     if delta.fallback or delta.uncertain or delta.offArmor then
         return "", "(" .. text .. ")", theme.colors.muted
     elseif abs > 0 then

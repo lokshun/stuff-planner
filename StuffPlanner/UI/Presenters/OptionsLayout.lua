@@ -22,6 +22,7 @@ local TIPS = {
     ["toast.zone"] = true, ["roll.hint"] = true, ["arrow.arrival"] = true, ["waypoint.preferTomTom"] = true,
     ["planner.calibrate"] = true, ["pins.style"] = true, ["loot.alert"] = true, ["loot.sound"] = true,
     ["loot.minGain"] = true, ["scoring.minPct"] = true, ["scoring.bestArmor"] = true,
+    ["scoring.display"] = true,
 }
 
 local function suffix(key)
@@ -86,6 +87,8 @@ function OptionsLayout.sections()
         } },
         { title = L.OPTIONS_SECTION_PLANNER, rows = {
             check("planner.calibrate"), slider("scoring.minPct", "share"), check("scoring.bestArmor"),
+            { kind = "choice", key = "scoring.display", values = {
+                { "points", L.OPTIONS_GAIN_POINTS }, { "percent", L.OPTIONS_GAIN_PERCENT } } },
         } },
         { title = L.OPTIONS_SECTION_SHARE, rows = {
             { kind = "note", text = L.OPTIONS_SHARE_NOTE }, check("share.enabled"),

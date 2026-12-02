@@ -33,8 +33,8 @@ local function setColor(region, color)
     region:SetTextColor(color.r, color.g, color.b)
 end
 
-local function points(value)
-    return "+" .. ns.Format.number(value, nil, value < 1 and 2 or 1)
+local function points(value, holder)
+    return ns.Format.gain(holder, value)
 end
 
 local function onLineEnter(button)
@@ -98,7 +98,7 @@ end)
 
 local function itemLine(item, npcID)
     askName("item", item.itemID)
-    local gain = points(item.abs)
+    local gain = points(item.abs, item)
     local chance = ns.InstanceListPresenter.chanceText(item.chance)
     return { itemID = item.itemID, npcID = npcID, indent = INDENT, icon = ns.Names.itemIcon(item.itemID),
         text = ns.Names.item(item.itemID), gain = gain .. " · " .. chance, color = ns.Theme.colors.text,
@@ -119,7 +119,7 @@ local function buildLines(view)
         local color = boss.killed and theme.colors.muted or boss.rare and theme.colors.neutral or theme.colors.title
         lines[#lines + 1] = { npcID = boss.npcID, indent = 0, icon = boss.killed and CHECK_ICON or nil,
             text = label:format(ns.Names.npc(boss.npcID)), color = color,
-            gain = #boss.items > 0 and points(boss.expected) or "", gainColor = theme.colors.muted }
+            gain = #boss.items > 0 and points(boss.expected, boss) or "", gainColor = theme.colors.muted }
         if not boss.killed then
             addItems(lines, boss)
         end
@@ -159,7 +159,7 @@ local function summaryText(view)
             return L.DUNGEON_NONE
         end
     end
-    local text = L.DUNGEON_EXPECTED:format(points(view.expected))
+    local text = L.DUNGEON_EXPECTED:format(points(view.expected, view))
     if view.unknownChance > 0 then
         text = text .. "  " .. L.DUNGEON_UNKNOWN:format(view.unknownChance)
     end

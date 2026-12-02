@@ -11,7 +11,8 @@
 --       expected (même tué)} ; boss dans l'ordre de
 --       data.instanceBosses (gardés même sans objet utile, pour cocher les boss tués), puis boss à butin
 --       absents de l'ordre, par npcID.
---     item = {itemID, chance (% | nil), abs, pct, slot, expected = abs × taux | nil sans taux} ;
+--     item = {itemID, chance (% | nil), abs, pct, total, slot, expected = abs × taux | nil sans taux} ;
+--     boss.total, view.total = score porté (delta.total, Format.gain) | nil sans objet utile ;
 --       triés par espérance décroissante (sans taux en dernier), puis abs décroissant, puis itemID.
 --     Espérance (boss et passage) : par emplacement, seul le meilleur objet tombé compte, les chutes étant
 --       indépendantes : Σ abs_i × p_i × Π (1 - p_j) des objets mieux placés, p = taux / 100 borné à 1.
@@ -90,7 +91,7 @@ local function collect(instanceID, data, delta)
                     and (source.npcID or rareEnough(itemID, data)) then
                     local p = probability(source.chance)
                     local item = { itemID = itemID, chance = source.chance, abs = gain.abs, pct = gain.pct,
-                                   slot = gain.slot, expected = p and gain.abs * p or nil }
+                                   total = gain.total, slot = gain.slot, expected = p and gain.abs * p or nil }
                     local boss = trash
                     if source.npcID then
                         boss = byBoss[source.npcID] or newBoss(source.npcID)
@@ -107,8 +108,18 @@ end
 
 local function finish(boss)
     boss.expected = expectation(boss.items)
+    boss.total = boss.items[1] and boss.items[1].total
     table.sort(boss.items, byExpected)
     return boss
+end
+
+local function totalOf(bosses, trash)
+    for _, boss in ipairs(bosses) do
+        if boss.total then
+            return boss.total
+        end
+    end
+    return trash.total
 end
 
 local function remaining(bosses, trash, killed)
@@ -159,5 +170,6 @@ function DungeonPresenter.build(instanceID, data, delta, killed)
         trash = finish(trash),
         expected = remaining(bosses, trash, killed or {}),
         unknownChance = unknown,
+        total = totalOf(bosses, trash),
     }
 end

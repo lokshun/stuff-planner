@@ -6,6 +6,10 @@
 --     decimals vaut 0 par défaut
 --   ns.Format.points(value [, locale]) -> gain en points signé : « +2,5 », « -0.50 », « 0.00 »
 --     (une décimale, deux sous 1 en valeur absolue)
+--   ns.Format.gain(delta [, value [, locale]]) -> gain d'objet selon le mode (réglage scoring.display) :
+--     "points" = Format.points(value) ; "percent" = value / delta.total (score porté, Threshold) signé,
+--     deux décimales sous 1 % ; sans delta.total (ou 0) : points. value = delta.abs par défaut.
+--   ns.Format.setGainMode("points" | "percent") -> bool (faux : valeur refusée) ; ns.Format.gainMode()
 --   ns.Format.duration(seconds [, L]) -> « 12 min » | nil (seconds nil ou infini) ; L = ns.L par défaut
 --     (DURATION_UNDER_MINUTE sous 60 s, DURATION_MINUTES sous l'heure, sinon DURATION_HOURS ou
 --     DURATION_HOURS_MINUTES, minutes arrondies à 5)
@@ -71,6 +75,37 @@ function Format.points(value, locale)
     if value > 0 then
         return "+" .. text
     elseif value < 0 then
+        return "-" .. text
+    end
+    return text
+end
+
+local GAIN_MODES = { points = true, percent = true }
+local gainMode = "points"
+
+function Format.setGainMode(mode)
+    if not GAIN_MODES[mode] then
+        return false
+    end
+    gainMode = mode
+    return true
+end
+
+function Format.gainMode()
+    return gainMode
+end
+
+function Format.gain(delta, value, locale)
+    value = value or delta.abs
+    local total = delta.total
+    if gainMode ~= "percent" or not total or total <= 0 then
+        return Format.points(value, locale)
+    end
+    local ratio = value / total
+    local text = Format.percent(math.abs(ratio), locale, math.abs(ratio) < 0.01 and 2 or 1)
+    if ratio > 0 then
+        return "+" .. text
+    elseif ratio < 0 then
         return "-" .. text
     end
     return text

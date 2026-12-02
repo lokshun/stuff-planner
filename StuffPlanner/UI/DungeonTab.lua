@@ -74,7 +74,7 @@ local function detailRows(instanceID)
             askName("item", row.itemID)
         end
     end
-    return rows, L.DUNGEON_EXPECTED:format("+" .. ns.Format.number(view.expected, nil, 1))
+    return rows, L.DUNGEON_EXPECTED:format(ns.Format.gain(view, view.expected))
 end
 
 local function refresh()

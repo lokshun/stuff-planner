@@ -39,7 +39,7 @@ effort it costs.
 | **Tooltips** | Gain line on item tooltips (also for your other characters); badges on bags, merchants and the auction house; best quest reward highlighted; Need/Greed advice on rolls. |
 | **Loot alert** | A sound and a banner when a target list item or an upgrade drops (boss, trash or world loot, group roll) or is offered by a quest you turn in; optional minimum gain. |
 | **Item sources** | Each of the Now, Route and Gear pages has its own choice of item sources (quests, dungeons, raids, crafts, world drops) in its Filters menu: only the chosen sources are suggested. |
-| **Navigation** | Built-in 3D waypoint arrow; world map and minimap pins shown as small round badges beside the quest giver, so the `!` and `?` stay visible. Uses TomTom when installed. |
+| **Navigation** | Built-in 3D waypoint arrow; world map and minimap pins shown as small round badges beside the quest giver, so the `!` and `?` stay visible; their tooltip tells whether the quest is already in your log. Uses TomTom when installed. |
 | **Stat weights** | 27 specializations, each with a leveling and a level 60 profile (several imported from WoWSims). |
 
 Also:
@@ -114,6 +114,8 @@ Priority    = (Gain × item lifetime + α · XP) / effort
 - The replaced item is what you really wear, its stats read from the game. Rings and trinkets are compared to the
   weaker worn one; against a two-hander, a one-hand weapon is paired with the best item for the other hand.
 - Gains below the upgrade threshold (1 % of the replaced score, half a point minimum) count as equivalent.
+- Gains are shown in points, or (setting) as a percentage of your total equipped score: +2 % means your gear
+  gets 2 % better.
 - Use, Equip and Chance on hit effects are counted for the relics, trinkets and proc items with a known value;
   others are tagged "Effect not counted" and left to your judgment.
 - Body armor of another type than your main one is left out of upgrade lists (setting).

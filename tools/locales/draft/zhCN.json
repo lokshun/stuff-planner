@@ -551,5 +551,11 @@
   "OPTION_SCORING_BESTARMOR": "仅主护甲类型",
   "OPTION_SCORING_BESTARMOR_TIP": "非主护甲类型的护甲（战士和圣骑士40级起为板甲，猎人和萨满祭司40级起为锁甲，潜行者和德鲁伊为皮甲，施法者为布甲）不列入提升列表。鼠标提示和任务页面仍显示其提升。",
   "TAG_OFF_ARMOR": "次要护甲类型",
-  "TOOLTIP_OFF_ARMOR": "%s（次要护甲类型）"
+  "TOOLTIP_OFF_ARMOR": "%s（次要护甲类型）",
+  "OPTION_SCORING_DISPLAY": "收益显示为",
+  "OPTIONS_GAIN_POINTS": "分数",
+  "OPTIONS_GAIN_PERCENT": "占已装备的比例",
+  "OPTION_SCORING_DISPLAY_TIP": "分数：物品带来的评分。比例：该收益相对你身上全部装备评分的比例（+2% = 装备提升百分之二）。拾取提醒的门槛仍以分数计。",
+  "PIN_IN_LOG": "已在任务日志中",
+  "PIN_NOT_IN_LOG": "尚未接取"
 }

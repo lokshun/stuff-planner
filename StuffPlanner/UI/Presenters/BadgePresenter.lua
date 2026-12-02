@@ -4,7 +4,7 @@
 --   ns.BadgePresenter.build(link, player, profile, data, readLive) -> view | nil, retry
 --     readLive(link) -> champs LiveItem.fields | nil ; appelé seulement si LiveItem.needed (objet hors
 --       base ou à suffixe aléatoire), le calcul passe alors par Scoring.deltaFields (clé = lien) ;
---     view = {abs = gain en points, color = Theme.colors.gain, text = Format.points(abs) (« +2,5 »)}
+--     view = {abs = gain en points, color = Theme.colors.gain, text = Format.gain (« +2,5 » ou « +1,2 % »)}
 --     nil : lien illisible, objet non lisible ou non équipable, gain nul ou négatif (ici et pour le profil
 --     secondaire). Gain ≤ 0 ici mais > 0 pour le profil secondaire (SecondaryGain) : view du secondaire,
 --     color = Theme.colors.instance (bleu), keep = L.KEEP_FOR (nom du profil).
@@ -38,13 +38,13 @@ function BadgePresenter.build(link, player, profile, data, readLive)
         return nil, retry
     end
     if result.abs > EPSILON then
-        return { abs = result.abs, color = ns.Theme.colors.gain, text = ns.Format.points(result.abs) }
+        return { abs = result.abs, color = ns.Theme.colors.gain, text = ns.Format.gain(result) }
     end
     local second, name = ns.SecondaryGain.lookup(itemID, live, player, data)
     local keep = second and ns.SecondaryGain.keep(second, name)
     if not keep then
         return nil
     end
-    return { abs = second.abs, color = ns.Theme.colors.instance, text = ns.Format.points(second.abs),
+    return { abs = second.abs, color = ns.Theme.colors.instance, text = ns.Format.gain(second),
              keep = keep }
 end

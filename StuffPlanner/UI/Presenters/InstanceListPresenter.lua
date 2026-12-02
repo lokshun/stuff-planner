@@ -11,7 +11,7 @@
 --   ns.InstanceListPresenter.detail(view, data) -> {row...} : view = DungeonPresenter.build ; par boss un
 --     en-tête {header = true, text (L.DUNGEON_HEADER_BOSS ou L.DUNGEON_HEADER_RARE, nom du PNJ), npcID, rare,
 --     gain (espérance), killed}, puis ses objets {itemID, icon, name, nameColor
---     (qualité), detail (taux | L.DUNGEON_CHANCE_UNKNOWN), gain (points, « +x »), gainColor,
+--     (qualité), detail (taux | L.DUNGEON_CHANCE_UNKNOWN), gain (Format.gain : points ou %), gainColor,
 --     itemSource = {type "dungeon" | "raid", id = instanceID, chance, npcID} (fiche SourceDetail)} ; hors boss à
 --     la fin (L.DUNGEON_TRASH, en-tête sans npcID)
 --   ns.InstanceListPresenter.chanceText(chance) -> taux en % (0 décimale dès 1 %, 1 dès 0,1 %, 2 dès 0,01 %, sinon 3)
@@ -24,8 +24,8 @@ local L = ns.L
 local InstanceListPresenter = {}
 ns.InstanceListPresenter = InstanceListPresenter
 
-local function points(value)
-    return "+" .. ns.Format.number(value, nil, value < 1 and 2 or 1)
+local function points(value, holder)
+    return ns.Format.gain(holder, value)
 end
 
 local function countItems(view)
@@ -63,7 +63,7 @@ function InstanceListPresenter.list(data, delta, currentID, level)
             rows[#rows + 1] = {
                 minLevel = instance and instance.minLevel or 0,
                 instanceID = instanceID, name = ns.Names.instance(instanceID), detail = detailText(instance, count),
-                gain = points(view.expected), gainColor = ns.Theme.colors.gain, expected = view.expected,
+                gain = points(view.expected, view), gainColor = ns.Theme.colors.gain, expected = view.expected,
                 current = instanceID == currentID, raid = instance and instance.raid == true, count = count,
                 reachable = canGo, dimmed = not canGo,
             }
@@ -98,14 +98,14 @@ local function itemRow(item, data, source)
     return {
         itemID = item.itemID, icon = ns.Names.itemIcon(item.itemID), name = ns.Names.item(item.itemID),
         nameColor = ns.Theme.quality(record and record.quality), detail = chance,
-        gain = points(item.abs),
+        gain = points(item.abs, item),
         gainColor = ns.Theme.colors.gain,
         itemSource = { type = source.type, id = source.id, chance = item.chance, npcID = source.npcID },
     }
 end
 
 local function addBoss(rows, text, boss, data, source)
-    rows[#rows + 1] = { header = true, text = text, gain = #boss.items > 0 and points(boss.expected) or "",
+    rows[#rows + 1] = { header = true, text = text, gain = #boss.items > 0 and points(boss.expected, boss) or "",
         npcID = boss.npcID, killed = boss.killed == true, rare = boss.rare == true }
     local itemSource = { type = source.type, id = source.id, npcID = boss.npcID }
     for _, item in ipairs(boss.items) do

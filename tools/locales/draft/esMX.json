@@ -552,5 +552,11 @@
   "OPTION_SCORING_BESTARMOR": "Solo tipo de armadura principal",
   "OPTION_SCORING_BESTARMOR_TIP": "Las piezas de armadura de otro tipo que el principal (placas para guerreros y paladines desde 40, malla para cazadores y chamanes desde 40, cuero para pícaros y druidas, tela para lanzadores de hechizos) se excluyen de las listas de mejoras. Los tooltips y las fichas de misión siguen mostrando su mejora.",
   "TAG_OFF_ARMOR": "Tipo de armadura secundario",
-  "TOOLTIP_OFF_ARMOR": "%s (tipo de armadura secundario)"
+  "TOOLTIP_OFF_ARMOR": "%s (tipo de armadura secundario)",
+  "OPTION_SCORING_DISPLAY": "Mostrar las mejoras en",
+  "OPTIONS_GAIN_POINTS": "Puntos",
+  "OPTIONS_GAIN_PERCENT": "Porcentaje del equipo puesto",
+  "OPTION_SCORING_DISPLAY_TIP": "Puntos: puntuación que aporta el objeto. Porcentaje: esa mejora respecto a la puntuación de todo lo que llevas (+2% = tu equipo mejora un dos por ciento). El umbral del aviso de botín sigue en puntos.",
+  "PIN_IN_LOG": "En tu registro de misiones",
+  "PIN_NOT_IN_LOG": "Aún no aceptada"
 }

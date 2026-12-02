@@ -72,7 +72,7 @@ local function gainReader(state)
         local view, retry = ns.BadgePresenter.build(item.link or ("item:" .. item.itemID), player, profile,
             ns.Data, ns.LiveItem.fields)
         state.retry = state.retry or retry
-        return view and view.abs
+        return view and view.abs, view and view.text
     end
 end
 

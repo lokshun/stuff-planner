@@ -28,7 +28,7 @@
 --     pour l'instantané et le profil, oublié sur
 --     SP_RESULTS_UPDATED et SP_QUEST_LOG_CHANGED ; chaque appel en reçoit une liste neuve, sans les entrées
 --     d'instance si instances est faux, tronquée à limit (DEFAULT_LIMIT) ; entrées partagées, à ne pas modifier.
--- Commande /splan best : top 5 de la zone actuelle pour le profil actif ; gain en points de score
+-- Commande /splan best : top 5 de la zone actuelle pour le profil actif ; gain en points ou en % (Format.gain)
 --   (même échelle que le tri, 2 décimales sous 1) ; « estimé » si RowPresenter.estimated.
 --   Noms demandés au client (Names.onReady) : affichage dès qu'ils sont tous connus, au plus 2 s.
 -- /splan best : quêtes seulement.
@@ -163,9 +163,9 @@ function Chat.bestInZone(player, profile, data, opts)
     return results
 end
 
--- Toujours en points : le % de l'objet remplacé explose quand celui-ci n'a presque aucune stat pondérée.
+-- Points ou % du score porté (Format.gain) ; jamais le % de l'objet remplacé (il explose sans stat pondérée).
 local function gainText(delta)
-    return "+" .. ns.Format.number(delta.abs, nil, delta.abs < 1 and 2 or 1)
+    return ns.Format.gain(delta)
 end
 
 local function lineFor(rank, entry, data)
