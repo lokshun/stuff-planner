@@ -25,7 +25,8 @@
 --     Résistances (toutes les clés de ns.StatKeyList) ; clés de order exclues, groupe vide retiré
 --   newName(base, ids, get) -> base si aucun profil personnalisé de ids n'a ce libellé, sinon
 --     L.PROFILE_NAME_NUMBERED (base, premier numéro libre à partir de 2)
---   shortName(profile) -> nom court : spé (L.SPEC_<jeton>) d'un profil par défaut, libellé d'un personnalisé
+--   shortName(profile) -> nom court : spé (L.SPEC_<jeton>) d'un profil par défaut, libellé d'un personnalisé ;
+--     label(profile) -> libellé complet (celui de options)
 --   ignoredText(list?) -> « A, B, C » (IGNORED_SHOWN premières, puis « … ») | nil si vide : stats Pawn ignorées
 --   importError(code, detail?) -> message localisé (L.IMPORT_ERR_<code>, FORMAT si inconnu)
 
@@ -74,6 +75,8 @@ function ProfilePresenter.ignoredText(list)
     local text = table.concat(shown, ", ")
     return #list > IGNORED_SHOWN and text .. ", …" or text
 end
+
+ProfilePresenter.label = label
 
 function ProfilePresenter.shortName(profile)
     if profile.spec == CUSTOM_SPEC then

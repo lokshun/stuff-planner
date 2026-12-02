@@ -1,0 +1,167 @@
+-- CONTRAT
+-- Textes de la page Profil (carte, liste, menus, éditeur). Pur : aucun appel d'API.
+-- Charger après ProfilePresenter.lua.
+--   ns.ProfilePagePresenter.autoLabel(profile?) -> L.PROFILE_AUTO_NAMED (nom court) | L.PROFILE_AUTO sans profil
+--   cellText(profile?) -> « Agi > For » : 2 premières stats (order, sinon poids positifs décroissants),
+--     L.STAT_SHORT_<clé> sinon libellé complet ; "" s'il n'y a rien
+--   card(ctx) -> {title, roleText, originText, bars, more, moreText, compareText, compared, editable} ;
+--     ctx = {profile?, reason = « talents » | « default » ?, manual = bool, secondary = profil comparé ?} ;
+--     origine : manuel > talents > défaut ; bars = CARD_BARS (5) premières lignes à poids positif de
+--     ProfilePresenter.weightRows, more = lignes positives restantes ; sans profil : L.BEST_NO_PROFILE, vide
+--   customEntries(ctx) -> {{key, label}, …} : menu ⋯ d'un profil personnalisé ; ctx = {active, secondary} ;
+--     use, compare | uncompare (sauf actif), puis rename, export, delete
+--   editorState(ctx) -> {basedOnText, noteText, dirty, statusText, canSave, canSaveAs, confirmBack} ;
+--     ctx = {base = profil de départ ?, editingID ?, saved = {order, caps} ?, draft = {order, caps}} ;
+--     dirty = draft diffère de saved (ordre ou plafonds) ; canSave = editingID et dirty et ordre non vide ;
+--     canSaveAs = ordre non vide ; confirmBack = dirty
+
+local _, ns = ...
+
+local L = ns.L
+
+local ProfilePagePresenter = {}
+ns.ProfilePagePresenter = ProfilePagePresenter
+
+local CELL_STATS = 2
+local CARD_BARS = 5
+
+local function weightOf(profile, key)
+    return ((profile.rankWeights or profile.weights or {})[key] or 0)
+end
+
+local function positiveRows(profile)
+    local rows = {}
+    for _, row in ipairs(ns.ProfilePresenter.weightRows(profile)) do
+        if weightOf(profile, row.key) > 0 then
+            rows[#rows + 1] = row
+        end
+    end
+    return rows
+end
+
+local function shortStat(key)
+    return rawget(L, "STAT_SHORT_" .. key) or rawget(L, "STAT_" .. key) or key
+end
+
+function ProfilePagePresenter.autoLabel(profile)
+    if not profile then
+        return L.PROFILE_AUTO
+    end
+    return L.PROFILE_AUTO_NAMED:format(ns.ProfilePresenter.shortName(profile))
+end
+
+function ProfilePagePresenter.cellText(profile)
+    if not profile then
+        return ""
+    end
+    local keys = {}
+    if profile.order then
+        for i = 1, math.min(CELL_STATS, #profile.order) do
+            keys[i] = profile.order[i]
+        end
+    else
+        for _, row in ipairs(positiveRows(profile)) do
+            if #keys < CELL_STATS then
+                keys[#keys + 1] = row.key
+            end
+        end
+    end
+    for i, key in ipairs(keys) do
+        keys[i] = shortStat(key)
+    end
+    return table.concat(keys, " > ")
+end
+
+local function origin(ctx)
+    if ctx.manual then
+        return L.PROFILE_ORIGIN_MANUAL
+    end
+    return ctx.reason == "talents" and L.PROFILE_ORIGIN_TALENTS or L.PROFILE_ORIGIN_DEFAULT
+end
+
+function ProfilePagePresenter.card(ctx)
+    local profile = ctx.profile
+    if not profile then
+        return { title = L.BEST_NO_PROFILE, roleText = "", originText = "", bars = {}, more = 0, moreText = "",
+            compareText = "", compared = false, editable = false }
+    end
+    local rows = positiveRows(profile)
+    local bars = {}
+    for i = 1, math.min(CARD_BARS, #rows) do
+        bars[i] = rows[i]
+    end
+    local more = #rows - #bars
+    local secondary = ctx.secondary
+    return {
+        title = ns.ProfilePresenter.label(profile),
+        roleText = L.PROFILE_CARD_ROLE,
+        originText = origin(ctx),
+        bars = bars,
+        more = more,
+        moreText = more > 0 and L.PROFILE_SEE_ALL:format(more) or "",
+        compareText = secondary and L.PROFILE_COMPARE_EXPLAIN:format(ns.ProfilePresenter.label(secondary))
+            or L.PROFILE_COMPARE_OFF,
+        compared = secondary ~= nil,
+        editable = true,
+    }
+end
+
+function ProfilePagePresenter.customEntries(ctx)
+    local entries = {}
+    local function add(key, label)
+        entries[#entries + 1] = { key = key, label = label }
+    end
+    if not ctx.active then
+        add("use", L.MENU_PROFILE_USE)
+        if ctx.secondary then
+            add("uncompare", L.MENU_UNCOMPARE)
+        else
+            add("compare", L.MENU_COMPARE)
+        end
+    end
+    add("rename", L.PROFILE_RENAME)
+    add("export", L.PROFILE_EXPORT)
+    add("delete", L.PROFILE_DELETE)
+    return entries
+end
+
+local function sameOrder(a, b)
+    if #a ~= #b then
+        return false
+    end
+    for i = 1, #a do
+        if a[i] ~= b[i] then
+            return false
+        end
+    end
+    return true
+end
+
+local function sameCaps(a, b)
+    for key, value in pairs(a) do
+        if b[key] ~= value then
+            return false
+        end
+    end
+    for key in pairs(b) do
+        if a[key] == nil then
+            return false
+        end
+    end
+    return true
+end
+
+function ProfilePagePresenter.editorState(ctx)
+    local saved, draft = ctx.saved or {}, ctx.draft or {}
+    local order = draft.order or {}
+    local dirty = not (sameOrder(saved.order or {}, order) and sameCaps(saved.caps or {}, draft.caps or {}))
+    return {
+        basedOnText = ctx.base and L.PRIORITY_BASED_ON:format(ns.ProfilePresenter.label(ctx.base)) or "",
+        noteText = L.PRIORITY_DEFAULTS_KEPT,
+        dirty = dirty,
+        statusText = dirty and L.PRIORITY_UNSAVED or "",
+        canSave = ctx.editingID ~= nil and dirty and #order > 0,
+        canSaveAs = #order > 0,
+        confirmBack = dirty,
+    }
+end
