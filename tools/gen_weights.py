@@ -81,7 +81,8 @@ KEEP_ZERO = {"OH_DPS", "RANGED_DPS"}
 HEADER = """-- Généré par tools/gen_weights.py depuis tools/weights_input/ : ne pas modifier à la main.
 -- CONTRAT
 -- ns.ProfileDefaults[profileID] = {class, spec, phase ("leveling" | "60"), source, date, version,
---   weights = {[StatKey]=poids}, caps = {[StatKey]=plafond}} ; poids relatifs à la stat de référence.
+--   reference (StatKey de la stat de référence), weights = {[StatKey]=poids}, caps = {[StatKey]=plafond}} ;
+--   poids relatifs à la stat de référence. « leveling » : mis à l'échelle du niveau par Engine/LevelScale.lua.
 -- profileID = CLASSE_SPE_PHASE (« WARLOCK_AFFLICTION_60 »). Tables partagées, à ne pas modifier.
 
 local _, ns = ...
@@ -133,7 +134,10 @@ def normalize(raw, stat_keys):
         if key not in stat_keys:
             raise ValueError(f"clé de plafond inconnue : {key}")
     profile = {field: raw[field] for field in ("class", "spec", "phase", "source", "date", "version")}
-    profile.update(id=profile_id, weights=weights, caps=dict(raw["caps"]))
+    reference_key = WOWSIMS_STATS.get(raw["reference"])
+    if reference_key is None:
+        raise ValueError(f"{profile_id} : stat de référence sans clé interne : {raw['reference']}")
+    profile.update(id=profile_id, reference=reference_key, weights=weights, caps=dict(raw["caps"]))
     return profile, warnings
 
 
@@ -153,7 +157,7 @@ def emit_defaults(profiles):
             raise ValueError(f"profil en double : {profile['id']}")
         seen.add(profile["id"])
         lines.append(f"    {profile['id']} = {{")
-        for field in ("class", "spec", "phase", "source", "date", "version"):
+        for field in ("class", "spec", "phase", "source", "date", "version", "reference"):
             lines.append(f"        {field} = {emit_lua.lua_string(profile[field])},")
         lines += _emit_map("weights", profile["weights"])
         lines += _emit_map("caps", profile["caps"])

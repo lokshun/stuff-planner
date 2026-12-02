@@ -11,6 +11,7 @@
 --     ou d'une autre classe (rien ne change)
 -- Choix automatique : première spé de la classe (ordre alphabétique), phase « 60 » dès le niveau 60,
 -- « leveling » avant ; l'autre phase si celle-ci manque. Manuel disparu : automatique.
+-- Profil « leveling » : LevelScale.profile(leveling, profil 60 de la spé, niveau) s'il est chargé (table par niveau).
 -- Profils personnalisés (ns.Customs, StuffPlannerCharDB.profiles.customs ; ancien `custom` repris) :
 --   isCustom(id) ; profil construit {id, spec = "CUSTOM", name?, source = « priorities » (order) | « import »,
 --     weights, caps, order?, class, fallback = profil de baseID() | nil (Scoring : repli hors profil)} ;
@@ -50,6 +51,15 @@ end
 
 local function defaults()
     return ns.ProfileDefaults or {}
+end
+
+-- Profil par défaut ; leveling mis à l'échelle du niveau (Engine/LevelScale.lua, s'il est chargé).
+local function default(id)
+    local profile = defaults()[id]
+    if profile and profile.phase == "leveling" and ns.LevelScale then
+        return ns.LevelScale.profile(profile, defaults()[id:gsub("_LEVELING$", "_60")], UnitLevel("player"))
+    end
+    return profile
 end
 
 local function playerClass()
@@ -92,7 +102,7 @@ local function custom(id)
         profile.level = level
         profile.weights = ns.StatValue.expand(profile.rankWeights, profile.class, level)
     end
-    profile.fallback = defaults()[Profiles.baseID()]
+    profile.fallback = default(Profiles.baseID())
     return profile
 end
 
@@ -100,7 +110,7 @@ local function lookup(id)
     if Profiles.isCustom(id) then
         return custom(id)
     end
-    return defaults()[id]
+    return default(id)
 end
 
 function Profiles.available()

@@ -67,6 +67,7 @@ Data\Loader.lua
 Data\Export.lua
 Engine\StatKeys.lua
 Engine\StatValue.lua
+Engine\LevelScale.lua
 Engine\StatParser.lua
 Data\ItemProbe.lua
 Data\QuestProbe.lua
