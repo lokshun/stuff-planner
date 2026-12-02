@@ -504,5 +504,8 @@
   "STAT_ARMOR_PEN": "Rüstungsdurchschlag",
   "TOOLTIP_MARGINAL": "~ gleichwertig",
   "OPTION_SCORING_MINPCT": "Verbesserungsschwelle",
-  "OPTION_SCORING_MINPCT_TIP": "Gewinne unter diesem Anteil der Wertung des ersetzten Gegenstands (und unter einem halben Punkt) gelten als gleichwertig: keine Verbesserung."
+  "OPTION_SCORING_MINPCT_TIP": "Gewinne unter diesem Anteil der Wertung des ersetzten Gegenstands (und unter einem halben Punkt) gelten als gleichwertig: keine Verbesserung.",
+  "TAG_UNCERTAIN": "Effekt nicht gewertet",
+  "TOOLTIP_UNCERTAIN": "%s (Effekt nicht gewertet)",
+  "WHY_UNCERTAIN": "Benutzen-, Anlegen- oder Trefferchance-Effekt ohne Wert für dieses Profil: Gewinn selbst beurteilen."
 }

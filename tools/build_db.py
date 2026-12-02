@@ -22,6 +22,7 @@ Sources (cache dans tools/cache) : QuestieDB, wago.tools (Forever et Classic Era
 CMaNGOS classic-db puis ForeverChanges (répartition fixes / choix des récompenses de quête).
 Quêtes en liste noire Questie ou d'événement (specialFlags 2) retirées (compteur affiché).
 Quêtes absentes de la base Classic de QuestieDB et objets absents d'ItemSparse Classic Era : forever = 1.
+Effets d'objets : sources/wago_effects.py, valeurs chiffrées à la main dans tools/effect_values.json.
 Départs de quête : sources/quest_starts.py, corrections à la main dans tools/starter_fixes.json (prioritaires) ;
 quêtes à récompense sans aucun lieu listées dans build/unknown_starts.txt.
 Usage : python tools/build_db.py ; affiche les comptes en une ligne.
@@ -39,7 +40,8 @@ import precompute
 import schema
 import validate_db
 from sources import (
-    cmangos, foreverchanges, norgannon, quest_starts, quest_steps, questie, spyglass, wago, wago_era, zones,
+    cmangos, foreverchanges, norgannon, quest_starts, quest_steps, questie, spyglass, wago, wago_effects, wago_era,
+    zones,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +51,7 @@ ADDON_DIR = ROOT / "StuffPlanner"
 OUT_DIR = ROOT / "StuffPlanner_Data"
 OVERLAY = ROOT / "tools" / "overlay.json"
 STARTER_FIXES = ROOT / "tools" / "starter_fixes.json"
+EFFECT_VALUES = ROOT / "tools" / "effect_values.json"
 UNKNOWN_STARTS = ROOT / "build" / "unknown_starts.txt"
 TABLES = ("quests", "items")
 
@@ -208,7 +211,11 @@ def load_sources(world_items=(), extra_npcs=()):
     drops = precompute.merge_drops(drops, trash)
     scan = spyglass.load_scan(spy_dir)
     forever_items = wago.load_items(wago_dir)
-    items = precompute.enrich_items(forever_items, scan)
+    wago_effects.fetch(CACHE_DIR / "wago")
+    items = wago_effects.add_effects(
+        precompute.enrich_items(forever_items, scan), wago_effects.load_effects(wago_dir),
+        wago_effects.load_values(EFFECT_VALUES),
+    )
     known = {item["id"] for item in items}
     wanted = {item for quest in quests for item in quest["rewards"] + quest["choices"]}
     wanted |= {drop["item"] for drop in drops} | set(world_items)

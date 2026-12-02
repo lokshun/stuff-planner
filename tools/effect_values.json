@@ -1,0 +1,3 @@
+{
+  "_doc": "Valeurs des effets d'objets (reliques, bijoux, procs) en équivalent de stats, par spé (clé de Profiles/Defaults.lua : HOLY, FERAL...) ou ALL. Forme : {\"itemID\": {\"_source\": \"lien ou calcul\", \"SPEC\": {\"STAT\": nombre}}}. Une entrée sans _source n'est pas acceptée en revue. Objet à effet sans entrée : « à juger » en jeu."
+}

@@ -504,5 +504,8 @@
   "STAT_ARMOR_PEN": "Penetração de armadura",
   "TOOLTIP_MARGINAL": "~ equivalente",
   "OPTION_SCORING_MINPCT": "Limite de melhoria",
-  "OPTION_SCORING_MINPCT_TIP": "Ganhos abaixo desta parte da pontuação do item substituído (e abaixo de meio ponto) contam como equivalentes: não são sugeridos."
+  "OPTION_SCORING_MINPCT_TIP": "Ganhos abaixo desta parte da pontuação do item substituído (e abaixo de meio ponto) contam como equivalentes: não são sugeridos.",
+  "TAG_UNCERTAIN": "Efeito não contado",
+  "TOOLTIP_UNCERTAIN": "%s (efeito não contado)",
+  "WHY_UNCERTAIN": "Efeito de Usar, Equipado ou Chance ao acertar sem valor para este perfil: avalie o ganho você mesmo."
 }

@@ -3,7 +3,8 @@
 -- (WhyPresenter), puis le gain affiché sur les pastilles (BadgePresenter). Tout est lu à l'appel :
 -- ns.ItemLink, ns.Data, ns.LiveItem, ns.Profiles, ns.Results, ns.StatValue, ns.WhyPresenter, ns.BadgePresenter.
 -- Sans lien : L.WHY_USAGE ; base ou profil pas prêts : L.WHY_NOT_READY ; objet inconnu ou non lisible :
--- L.WHY_UNKNOWN. Les stats sont celles du calcul : base, ou lues en jeu (objet hors base, suffixe).
+-- L.WHY_UNKNOWN. Les stats sont celles du calcul : base, ou lues en jeu (objet hors base, suffixe), plus les
+-- valeurs d'effet (ns.Effects) ; effet non chiffré pour le profil : L.WHY_UNCERTAIN en dernier.
 
 local _, ns = ...
 
@@ -33,13 +34,17 @@ local function why(args)
         print(L.WHY_UNKNOWN:format(link))
         return
     end
-    local stats = ns.StatValue and ns.StatValue.withDerived(fields.stats) or fields.stats
+    local stats = ns.Effects.stats(fields.stats, fields, profile)
+    stats = ns.StatValue and ns.StatValue.withDerived(stats) or stats
     print(L.WHY_HEADER:format(link))
     for _, line in ipairs(ns.WhyPresenter.lines(stats, profile.weights, L)) do
         print("  " .. line)
     end
     local view = ns.BadgePresenter.build(link, player, profile, ns.Data, ns.LiveItem.fields)
     print(view and L.WHY_GAIN:format(view.text) or L.WHY_NO_GAIN)
+    if ns.Effects.uncertain(fields, profile) then
+        print(L.WHY_UNCERTAIN)
+    end
 end
 
 ns:RegisterCommand("why", why, "WHY_COMMAND_HELP")

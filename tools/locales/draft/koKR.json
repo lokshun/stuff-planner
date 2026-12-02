@@ -503,5 +503,8 @@
   "STAT_ARMOR_PEN": "방어구 관통",
   "TOOLTIP_MARGINAL": "~ 비슷함",
   "OPTION_SCORING_MINPCT": "향상 기준",
-  "OPTION_SCORING_MINPCT_TIP": "교체되는 아이템 점수의 이 비율(및 0.5점) 미만의 이득은 비슷한 것으로 보고 향상으로 제안하지 않습니다."
+  "OPTION_SCORING_MINPCT_TIP": "교체되는 아이템 점수의 이 비율(및 0.5점) 미만의 이득은 비슷한 것으로 보고 향상으로 제안하지 않습니다.",
+  "TAG_UNCERTAIN": "효과 미반영",
+  "TOOLTIP_UNCERTAIN": "%s (효과 미반영)",
+  "WHY_UNCERTAIN": "이 프로필에 값이 없는 사용, 착용 또는 적중 시 효과: 이득을 직접 판단하세요."
 }

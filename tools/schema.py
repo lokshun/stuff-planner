@@ -27,11 +27,13 @@ Version 14 : conditions de faisabilité en fin de quests (Questie, nil si absent
 Version 15 : départ (T17.6, sources/quest_starts.py) : `startKind` (START_KINDS), `startID` (objet du monde, objet de sac
   ou instanceID selon le type), `startMap`, `startX`, `startY` (fraction 0–1 | nil : centre de la carte) ;
   `starter` = donneur placé, ou porteur de l'objet de départ. Noms des objets du monde : ObjectNames.
+Version 16 : `effect` (drapeaux de sources/wago_effects : 1 Utiliser, 2 Équipé hors stats, 4 Chance au toucher | nil)
+  et `effectStats` ({SPEC | ALL = {STAT = nombre}} | nil, tools/effect_values.json) en fin d'items.
 quests.prereq : quêtes toutes requises ; un élément liste signifie « l'une de celles-ci ».
 Aucun nom de quête ou d'objet ici : ils viennent du client.
 """
 
-VERSION = 15
+VERSION = 16
 
 FIELDS = {
     "quests": (
@@ -80,6 +82,8 @@ FIELDS = {
         "classMask",
         "icon",
         "forever",
+        "effect",
+        "effectStats",
     ),
     "origins": ("entries",),
     "instances": ("minLevel", "maxLevel", "reqLevel", "mapID", "size", "raid", "bosses", "rares"),
@@ -91,7 +95,7 @@ OPTIONAL = {
     "quests": frozenset({"mapID", "classMask", "raceMask", "forever", "starter", "instance", "ender", "objMap", "objX", "objY",
                           "skill", "minRep", "maxRep", "flags", "exclusive", "maxLevel", "spell", "parent", "next",
                           "startKind", "startID", "startMap", "startX", "startY"}),
-    "items": frozenset({"slot", "classMask", "icon", "forever"}),
+    "items": frozenset({"slot", "classMask", "icon", "forever", "effect", "effectStats"}),
     "origins": frozenset(),
     "instances": frozenset({"minLevel", "maxLevel", "reqLevel", "mapID", "size", "bosses", "rares"}),
     "npcs": frozenset(),

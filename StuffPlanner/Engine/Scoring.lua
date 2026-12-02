@@ -37,6 +37,8 @@
 --     delta compare objet et objets retirés ainsi, poids absent d'OH_DPS / RANGED_DPS : celui de DPS.
 --   PLAYER_TOTALS = {[clé]=champ de l'instantané} : totaux du joueur pris en base des plafonds (toucher)
 --   hasClass, hasRace : alias de ns.Masks (Engine/Masks.lua) ; faisabilité d'une quête : ns.Feasible.
+-- Effets (ns.Effects, chargé avant) : valeurs ajoutées aux stats proposées et portées selon profile.spec ;
+--   anneau ou bijou porté « à juger » écarté s'il y a un autre choix ; delta.uncertain, delta.removed.
 
 local _, ns = ...
 
@@ -106,7 +108,7 @@ end
 local function ownPrint(profile)
     local key = prints[profile]
     if not key then
-        key = sortedPairs(profile.weights) .. "|" .. sortedPairs(profile.caps)
+        key = sortedPairs(profile.weights) .. "|" .. sortedPairs(profile.caps) .. "|" .. tostring(profile.spec)
         prints[profile] = key
     end
     return key
@@ -124,14 +126,11 @@ end
 Scoring.hasClass = ns.Masks.hasClass
 Scoring.hasRace = ns.Masks.hasRace
 
-local function equippedStats(slot, player, data)
-    local stats = player.equippedStats and player.equippedStats[slot]
-    if stats then
-        return stats
-    end
+local function equippedStats(slot, player, profile, data)
     local itemID = player.equipped[slot]
     local fields = itemID and data.item(itemID)
-    return fields and fields.stats or {}
+    local stats = player.equippedStats and player.equippedStats[slot] or fields and fields.stats or {}
+    return ns.Effects.stats(stats, fields, profile)
 end
 
 local function sum(list)
@@ -148,7 +147,7 @@ end
 local function compare(stats, option, player, profile, data)
     local removed = {}
     for _, slot in ipairs(option.removed) do
-        removed[#removed + 1] = Scoring.slotStats(equippedStats(slot, player, data), slot)
+        removed[#removed + 1] = Scoring.slotStats(equippedStats(slot, player, profile, data), slot)
     end
     stats = Scoring.slotStats(stats, option.slot)
     local partner = option.partner
@@ -168,7 +167,7 @@ end
 
 local function result(abs, before, option)
     local partner = option.partner and option.partner.itemID
-    return { abs = abs, slot = option.slot, partner = partner }, before
+    return { abs = abs, slot = option.slot, partner = partner, removed = option.removed }, before
 end
 
 local function bestOf(options, stats, player, profile, data)
@@ -217,18 +216,20 @@ local function compute(itemID, fields, player, profile, data)
     end
     local options
     if PAIRED[fields.slot] then
-        options = pairedOptions(itemID or fields.id, slots, player)
+        options = ns.Effects.protect(pairedOptions(itemID or fields.id, slots, player), player, profile, data)
     elseif slots[1] == MAIN_HAND_SLOT or slots[1] == OFF_HAND_SLOT then
         options = ns.WeaponPair.options(fields, slots, player, data, itemID or fields.id)
     else
         options = { { slot = slots[1], removed = { slots[1] } } }
     end
-    local best, before = bestOf(options, fields.stats, player, profile, data)
+    local stats = ns.Effects.stats(fields.stats, fields, profile)
+    local best, before = bestOf(options, stats, player, profile, data)
     if best and ns.Threshold then
         ns.Threshold.apply(best, before, player, profile, data)
     end
+    ns.Effects.mark(best, fields, player, profile, data)
     if best and best.abs <= 0 and not best.marginal and profile.fallback then
-        local other = bestOf(options, fields.stats, player, profile.fallback, data)
+        local other = bestOf(options, stats, player, profile.fallback, data)
         best.fallback = other and other.abs > 0 and other.abs or nil
     end
     return best

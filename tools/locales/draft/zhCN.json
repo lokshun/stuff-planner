@@ -503,5 +503,8 @@
   "STAT_ARMOR_PEN": "护甲穿透",
   "TOOLTIP_MARGINAL": "~ 相当",
   "OPTION_SCORING_MINPCT": "提升阈值",
-  "OPTION_SCORING_MINPCT_TIP": "低于被替换物品评分该比例（且低于半分）的提升视为相当，不作为提升推荐。"
+  "OPTION_SCORING_MINPCT_TIP": "低于被替换物品评分该比例（且低于半分）的提升视为相当，不作为提升推荐。",
+  "TAG_UNCERTAIN": "效果未计入",
+  "TOOLTIP_UNCERTAIN": "%s（效果未计入）",
+  "WHY_UNCERTAIN": "此方案没有该使用、装备或击中时效果的数值：请自行判断收益。"
 }

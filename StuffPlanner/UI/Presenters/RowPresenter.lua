@@ -24,8 +24,9 @@
 --     donnent {} pour une quête seule) ; quest = data.quest(id) | nil
 --   questOrigin(questID, data) -> L.SOURCE_ORIGIN (L.TAG_CHAIN si isChain, sinon L.TAG_QUEST ; nom de quête) ;
 --     pour les textes sans le tag coloré de detailText (info-bulles, parcours, liste cible, autres sources, chat)
---   offProfile (delta.fallback : repli hors profil, Scoring.fallbackOf) : gainLabel entre parenthèses, couleur
---     muted, sans flèche ; L.TAG_OFF_PROFILE en tête de detailText
+--   offProfile (delta.fallback : repli hors profil, Scoring.fallbackOf), uncertain (delta.uncertain : effet non
+--     chiffré, Engine/Effects) : gainLabel entre parenthèses, couleur muted, sans flèche ; L.TAG_OFF_PROFILE,
+--     sinon L.TAG_UNCERTAIN, en tête de detailText
 --   kindText, kindColor (quête : L.TAG_CHAIN si isChain, sinon L.TAG_QUEST, couleur title ; artisanat :
 --     L.SOURCE_CRAFT, couleur craft, sourceText omis de detailText) : en couleur dans detailText, avant le tag
 --   lowDrop (isLowDrop(entry.source)) ; isLowDrop(source) -> bool : butin incertain (world, instance sans npcID)
@@ -62,7 +63,7 @@ function RowPresenter.gain(delta)
     end
     local abs = delta.abs
     local text = ns.Format.points(abs)
-    if delta.fallback then
+    if delta.fallback or delta.uncertain then
         return "", "(" .. text .. ")", theme.colors.muted
     elseif abs > 0 then
         return theme.arrows.up, text, theme.colors.gain
@@ -133,10 +134,7 @@ function RowPresenter.questOrigin(questID, data)
 end
 
 function RowPresenter.isLowDrop(source)
-    if not source then
-        return false
-    end
-    local kind = source.type
+    local kind = source and source.type
     return kind == "world" or ((kind == "dungeon" or kind == "raid") and source.npcID == nil)
 end
 
@@ -150,8 +148,9 @@ end
 
 local function detailText(row)
     local parts = {}
-    if row.offProfile then
-        parts[#parts + 1] = ns.Theme.colorize(L.TAG_OFF_PROFILE, ns.Theme.colors.muted)
+    local tag = row.offProfile and L.TAG_OFF_PROFILE or row.uncertain and L.TAG_UNCERTAIN
+    if tag then
+        parts[#parts + 1] = ns.Theme.colorize(tag, ns.Theme.colors.muted)
     end
     if row.stateText ~= "" then
         parts[#parts + 1] = ns.Theme.colorize(row.stateText, row.stateColor)
@@ -202,6 +201,7 @@ function RowPresenter.present(entry, data)
         unavailable = UNAVAILABLE[entry.questState] == true,
         slot = entry.delta and entry.delta.slot,
         offProfile = entry.delta ~= nil and entry.delta.fallback == true or nil,
+        uncertain = entry.delta ~= nil and entry.delta.uncertain or nil,
         lowDrop = RowPresenter.isLowDrop(entry.source),
     }
     row.stateText, row.stateColor = RowPresenter.state(entry.questState, levelRecord(entry, data))

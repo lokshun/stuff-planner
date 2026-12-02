@@ -6,7 +6,8 @@ Valide les enregistrements de la base avant écriture ; aucune lecture de fichie
 Bloquant : doublons, origine sans cible, prérequis négatif ou sur soi-même, niveau < 1, conditions de quête mal
 formées (paires d'entiers, quêtes liées > 0 et ≠ soi, maxLevel ≥ 1), quête d'événement restante, niveaux
 d'instance inversés, boss en double dans l'ordre, donneur ou PNJ de rendu absent de `npcs`, position ou lieu d'objectif hors de [0, 1],
-départ de quête mal formé (startKind hors schema.START_KINDS, startX et startY ensemble, dans [0, 1], avec startMap). Le reste signale des manques connus des sources, sans arrêter la construction.
+départ de quête mal formé (startKind hors schema.START_KINDS, startX et startY ensemble, dans [0, 1], avec startMap). Le reste signale des manques connus des sources, sans arrêter la construction
+(dont les reliques sans `effectStats` : tools/effect_values.json à compléter).
 """
 
 from collections import Counter
@@ -18,6 +19,7 @@ MAX_LEVEL = 60
 MAX_EXAMPLES = 3
 ESTIMATED_CONFIDENCE = 1
 EVENT_FLAG = 2
+RELIC_SLOT = 28
 DUPLICATE_LABELS = {
     "quests": "doublons de quêtes",
     "items": "doublons d'objets",
@@ -135,6 +137,9 @@ def _item_checks(tables):
     yield "objets sans stats", False, [i["id"] for i in items if not i["stats"]]
     yield "objets à stats estimées", False, [
         i["id"] for i in items if i["confidence"] == ESTIMATED_CONFIDENCE
+    ]
+    yield "reliques sans valeur d'effet", False, [
+        i["id"] for i in items if i.get("slot") == RELIC_SLOT and not i.get("effectStats")
     ]
 
 
