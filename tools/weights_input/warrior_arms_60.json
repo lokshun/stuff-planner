@@ -3,19 +3,23 @@
     "spec": "ARMS",
     "phase": "60",
     "source": "WoWSims Forever, preset « Pre-BiS - Arms » (ui/specs/warrior/dps/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatAttackPower",
     "ep": {
-        "PseudoStatMainHandDps": 17.69,
-        "StatAgility": 1.82,
+        "PseudoStatMainHandDps": 16.71,
+        "PseudoStatOffHandDps": 0.0,
+        "StatAgility": 1.76,
+        "StatArmorPenetration": 0.46,
         "StatAttackPower": 1.0,
-        "StatMeleeCrit": 33.04,
-        "StatMeleeHaste": 20.0,
-        "StatMeleeHit": 45.9,
+        "StatMeleeCrit": 32.48,
+        "StatExpertise": 15.7,
+        "StatMeleeHaste": 12.9,
+        "StatMeleeHit": 50.3,
         "StatStrength": 2.2
     },
     "caps": {
-        "HIT": 8
+        "HIT": 8,
+        "EXPERTISE": 6.5
     }
 }

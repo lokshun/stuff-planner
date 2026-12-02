@@ -40,6 +40,8 @@ WOWSIMS_STATS = {
     "StatMeleeHit": "HIT",
     "StatMeleeCrit": "CRIT",
     "StatMeleeHaste": "HASTE",
+    "StatExpertise": "EXPERTISE",
+    "StatArmorPenetration": "ARMOR_PEN",
     "StatSpellPower": "SPELL_POWER",
     "StatSpellDamage": "SPELL_DMG",
     "StatHealingPower": "HEALING",

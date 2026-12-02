@@ -5,6 +5,7 @@ Source : ui/specs/**/presets.ts à la révision REVISION, mis en cache dans tool
     un fichier) ; résout `makePresetEpWeights('X', Nom)` par les `const Nom = Stats.fromMap(...)` et
     alias `const A = B;` de tous les textes ; preset non résolu omis
   convert(ep, rôle) -> (ep au format de gen_weights, stats ignorées triées) ; rôle dans ROLES ;
+    EP négatif (bruit de simulation) ignoré ; DPS de main gauche ou à distance nul gardé (pas de repli) ;
     ratings Forever -> EP par % (RATING_PER_PERCENT) ; un seul rating de toucher et de critique sur
     Forever, rangé en HIT/CRIT par la base : les rôles à sorts pondèrent aussi SPELL_HIT/SPELL_CRIT ;
     puissance des sorts = dégâts + soins (les objets « dégâts et soins » servent aux deux)
@@ -22,13 +23,13 @@ from sources import cache
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_DIR = ROOT / "tools" / "weights_input"
-REVISION = "62c923ee3d1066cf90dc9432200b53ee7029e66c"
-REVISION_DATE = "2026-11-02"
+REVISION = "403367c88847b972dfa4363b963f72fcf77c04e7"
+REVISION_DATE = "2026-12-02"
 RAW_URL = "https://raw.githubusercontent.com/wowsims/forever/{rev}/ui/specs/{path}"
 DECIMALS = 4
 
 FILES = (
-    "warrior/dps/presets.ts", "warrior/protection/presets.ts", "rogue/dps/presets.ts",
+    "warrior/dps/presets.ts", "warrior/protection/presets.ts", "rogue/dps/presets.ts", "hunter/dps/presets.ts",
     "shaman/elemental/presets.ts", "shaman/enhancement/presets.ts", "paladin/retribution/presets.ts",
     "priest/dps/presets.ts", "priest/healer/presets.ts", "druid/balance/presets.ts",
     "druid/feralcat/presets.ts", "druid/feral_ep.ts",
@@ -42,25 +43,29 @@ def _spec(path, preset, role):
 SPECS = {
     ("WARRIOR", "ARMS"): _spec("warrior/dps/presets.ts", "Pre-BiS - Arms", "melee"),
     ("WARRIOR", "FURY"): _spec("warrior/dps/presets.ts", "Pre-BiS - Fury", "melee"),
-    ("WARRIOR", "PROTECTION"): _spec("warrior/protection/presets.ts", "Pre-BiS (Defense Cap)", "tank"),
+    ("WARRIOR", "PROTECTION"): _spec("warrior/protection/presets.ts", "Pre-BiS - Balanced", "tank"),
+    ("HUNTER", "BEASTMASTERY"): _spec("hunter/dps/presets.ts", "Turret", "ranged"),
+    ("HUNTER", "MARKSMANSHIP"): _spec("hunter/dps/presets.ts", "Turret", "ranged"),
+    ("HUNTER", "SURVIVAL"): _spec("hunter/dps/presets.ts", "Melee", "melee"),
     ("ROGUE", "ASSASSINATION"): _spec("rogue/dps/presets.ts", "Assassination", "melee"),
     ("ROGUE", "COMBAT"): _spec("rogue/dps/presets.ts", "Combat Sinister", "melee"),
     ("ROGUE", "SUBTLETY"): _spec("rogue/dps/presets.ts", "Subtlety", "melee"),
-    ("SHAMAN", "ELEMENTAL"): _spec("shaman/elemental/presets.ts", "Testing", "caster"),
+    ("SHAMAN", "ELEMENTAL"): _spec("shaman/elemental/presets.ts", "Default", "caster"),
     ("SHAMAN", "ENHANCEMENT"): _spec("shaman/enhancement/presets.ts", "Pre-BiS", "melee"),
     ("PALADIN", "RETRIBUTION"): _spec("paladin/retribution/presets.ts", "Unsealed Wrath", "melee"),
     ("PRIEST", "SHADOW"): _spec("priest/dps/presets.ts", "Shadow", "caster"),
     ("PRIEST", "HOLY"): _spec("priest/healer/presets.ts", "Holy Single-Target", "healer"),
     ("PRIEST", "DISCIPLINE"): _spec("priest/healer/presets.ts", "Disc Single-Target", "healer"),
-    ("DRUID", "BALANCE"): _spec("druid/balance/presets.ts", "P1", "caster"),
+    ("DRUID", "BALANCE"): _spec("druid/balance/presets.ts", "Pre-BiS", "caster"),
     ("DRUID", "FERAL"): _spec("druid/feralcat/presets.ts", "Cat", "melee"),
 }
 
 # Rôle -> (stat de référence, plafonds en %, total talents compris : statCaps de WoWSims, 17 % des sorts
-# contre un boss de niveau 63 d'après Icy Veins).
+# contre un boss de niveau 63 d'après Icy Veins, expertise 6,5 % d'après les guides Forever).
 ROLES = {
-    "melee": ("StatAttackPower", {"HIT": 8}),
-    "tank": ("StatStamina", {"HIT": 8}),
+    "melee": ("StatAttackPower", {"HIT": 8, "EXPERTISE": 6.5}),
+    "tank": ("StatStamina", {"HIT": 8, "EXPERTISE": 6.5}),
+    "ranged": ("StatRangedAttackPower", {"HIT": 8}),
     "caster": ("StatSpellPower", {"HIT": 17, "SPELL_HIT": 17}),
     "healer": ("StatHealingPower", {}),
 }
@@ -75,6 +80,7 @@ RATINGS = {
     "StatParryRating": ("StatParry", 15),
     "StatBlockRating": ("StatBlock", 5),
     "StatDefenseRating": ("StatDefense", 1),
+    "StatExpertiseRating": ("StatExpertise", 10),
 }
 SPELL_TWINS = {"StatMeleeHit": "StatSpellHit", "StatMeleeCrit": "StatSpellCrit"}
 RENAMED = {
@@ -86,8 +92,10 @@ RENAMED = {
 KEPT = frozenset({
     "StatStrength", "StatAgility", "StatStamina", "StatIntellect", "StatSpirit", "StatAttackPower",
     "StatRangedAttackPower", "StatMP5", "StatArmor", "StatBlockValue", "StatSpellDamage",
-    "StatHealingPower", "PseudoStatMainHandDps", "PseudoStatRangedDps",
+    "StatHealingPower", "StatArmorPenetration", "PseudoStatMainHandDps", "PseudoStatOffHandDps",
+    "PseudoStatRangedDps",
 })
+KEEP_ZERO = frozenset({"PseudoStatOffHandDps", "PseudoStatRangedDps"})
 
 ENTRY = re.compile(r"\[(?:Pseudo)?Stat\.(\w+)\]:\s*(-?[\d.]+)")
 NAMED_MAP = re.compile(r"const (\w+) = (?=Stats\.fromMap\()")
@@ -146,7 +154,10 @@ def convert(raw, role):
         ep[name] = round(ep.get(name, 0.0) + value, DECIMALS)
 
     for name, value in sorted(raw.items()):
-        if value == 0:
+        if value == 0 and name not in KEEP_ZERO:
+            continue
+        if value < 0:
+            ignored.append(name)
             continue
         if name in RATINGS:
             target, per_percent = RATINGS[name]
@@ -161,7 +172,7 @@ def convert(raw, role):
                 add("StatSpellPower", value)
         else:
             ignored.append(name)
-    return {k: v for k, v in ep.items() if v != 0}, sorted(ignored)
+    return {k: v for k, v in ep.items() if v != 0 or k in KEEP_ZERO}, sorted(ignored)
 
 
 def build_profile(cls, spec, entry, presets):

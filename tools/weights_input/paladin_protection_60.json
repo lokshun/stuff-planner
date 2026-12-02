@@ -1,27 +1,31 @@
 {
     "class": "PALADIN",
     "spec": "PROTECTION",
-    "source": "Provisoire : estimation, à remplacer par un export WoWSims",
-    "date": "2026-11-02",
-    "version": "provisoire-1",
+    "source": "Provisoire : recalé sur WoWSims (guerrier Protection)",
+    "date": "2026-12-02",
+    "version": "provisoire-2",
     "reference": "StatStamina",
     "phase": "60",
     "ep": {
         "StatStamina": 1.0,
-        "StatDefense": 1.5,
-        "StatArmor": 0.08,
-        "StatDodge": 12.0,
-        "StatParry": 10.0,
-        "StatBlock": 5.0,
-        "StatBlockValue": 0.4,
-        "StatStrength": 0.5,
-        "StatAgility": 0.7,
-        "StatMeleeHit": 4.0,
+        "StatDefense": 0.36,
+        "StatArmor": 0.06,
+        "StatDodge": 1.15,
+        "StatParry": 1.7,
+        "StatBlockValue": 0.7,
+        "StatStrength": 0.55,
+        "StatAgility": 0.5,
+        "StatMeleeHit": 0.35,
         "StatSpellPower": 0.8,
         "StatHolyPower": 0.8,
         "StatIntellect": 0.4,
         "StatMP5": 0.6,
-        "StatSpellHit": 4.0
+        "StatSpellHit": 0.35,
+        "StatMeleeCrit": 3.7,
+        "StatExpertise": 17.9
     },
-    "caps": {}
+    "caps": {
+        "HIT": 8,
+        "EXPERTISE": 6.5
+    }
 }

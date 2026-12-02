@@ -1,9 +1,9 @@
 {
     "class": "WARLOCK",
     "spec": "DESTRUCTION",
-    "source": "Provisoire : estimation, à remplacer par un export WoWSims",
-    "date": "2026-11-02",
-    "version": "provisoire-1",
+    "source": "Provisoire : recalé sur WoWSims (Ombre, Équilibre, Élémentaire)",
+    "date": "2026-12-02",
+    "version": "provisoire-2",
     "reference": "StatSpellPower",
     "phase": "60",
     "ep": {
@@ -19,7 +19,8 @@
         "StatStamina": 0.1,
         "StatSpellPenetration": 0.3,
         "StatShadowPower": 1.0,
-        "StatFirePower": 0.3
+        "StatFirePower": 0.3,
+        "StatMeleeHaste": 10.0
     },
     "caps": {
         "HIT": 17,

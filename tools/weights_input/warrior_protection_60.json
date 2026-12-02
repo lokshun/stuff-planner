@@ -2,27 +2,29 @@
     "class": "WARRIOR",
     "spec": "PROTECTION",
     "phase": "60",
-    "source": "WoWSims Forever, preset « Pre-BiS (Defense Cap) » (ui/specs/warrior/protection/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "source": "WoWSims Forever, preset « Pre-BiS - Balanced » (ui/specs/warrior/protection/presets.ts)",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatStamina",
     "ep": {
-        "PseudoStatMainHandDps": 2.16,
-        "StatAgility": 0.66,
-        "StatArmor": 0.05,
+        "PseudoStatMainHandDps": 1.38,
+        "StatAgility": 0.58,
+        "StatArmor": 0.07,
+        "StatArmorPenetration": 0.11,
         "StatAttackPower": 0.27,
-        "StatBlock": 0.1,
-        "StatBlockValue": 0.6,
-        "StatMeleeCrit": 8.12,
-        "StatDefense": 0.22,
-        "StatDodge": 2.04,
-        "StatMeleeHaste": 3.6,
-        "StatMeleeHit": 11.3,
-        "StatParry": 2.7,
+        "StatBlockValue": 0.8,
+        "StatMeleeCrit": 6.02,
+        "StatDefense": 0.41,
+        "StatDodge": 1.32,
+        "StatExpertise": 20.6,
+        "StatMeleeHaste": 2.6,
+        "StatMeleeHit": 0.4,
+        "StatParry": 1.95,
         "StatStamina": 1.15,
-        "StatStrength": 0.62
+        "StatStrength": 0.63
     },
     "caps": {
-        "HIT": 8
+        "HIT": 8,
+        "EXPERTISE": 6.5
     }
 }

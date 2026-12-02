@@ -3,14 +3,17 @@
     "spec": "SUBTLETY",
     "phase": "60",
     "source": "WoWSims Forever, preset « Subtlety » (ui/specs/rogue/dps/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatAttackPower",
     "ep": {
         "PseudoStatMainHandDps": 10.47,
+        "PseudoStatOffHandDps": 2.27,
         "StatAgility": 1.93,
+        "StatArmorPenetration": 0.33,
         "StatAttackPower": 1.0,
         "StatMeleeCrit": 22.82,
+        "StatExpertise": 24.2,
         "StatMeleeHaste": 14.3,
         "StatMeleeHit": 21.2,
         "StatSpellPenetration": 0.16,
@@ -18,6 +21,7 @@
         "StatStrength": 1.1
     },
     "caps": {
-        "HIT": 8
+        "HIT": 8,
+        "EXPERTISE": 6.5
     }
 }

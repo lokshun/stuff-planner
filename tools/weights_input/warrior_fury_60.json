@@ -3,19 +3,23 @@
     "spec": "FURY",
     "phase": "60",
     "source": "WoWSims Forever, preset « Pre-BiS - Fury » (ui/specs/warrior/dps/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatAttackPower",
     "ep": {
-        "PseudoStatMainHandDps": 9.89,
-        "StatAgility": 2.25,
+        "PseudoStatMainHandDps": 12.59,
+        "PseudoStatOffHandDps": 2.66,
+        "StatAgility": 1.7,
+        "StatArmorPenetration": 0.39,
         "StatAttackPower": 1.0,
-        "StatMeleeCrit": 40.88,
-        "StatMeleeHaste": 22.9,
-        "StatMeleeHit": 22.9,
+        "StatMeleeCrit": 31.64,
+        "StatExpertise": 23.5,
+        "StatMeleeHaste": 17.6,
+        "StatMeleeHit": 16.9,
         "StatStrength": 2.2
     },
     "caps": {
-        "HIT": 8
+        "HIT": 8,
+        "EXPERTISE": 6.5
     }
 }

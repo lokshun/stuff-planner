@@ -3,8 +3,8 @@
     "spec": "HOLY",
     "phase": "60",
     "source": "WoWSims Forever, preset « Holy Single-Target » (ui/specs/priest/healer/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatHealingPower",
     "ep": {
         "StatMeleeCrit": 4.2,

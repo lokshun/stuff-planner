@@ -3,14 +3,17 @@
     "spec": "COMBAT",
     "phase": "60",
     "source": "WoWSims Forever, preset « Combat Sinister » (ui/specs/rogue/dps/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatAttackPower",
     "ep": {
         "PseudoStatMainHandDps": 10.57,
+        "PseudoStatOffHandDps": 2.93,
         "StatAgility": 1.96,
+        "StatArmorPenetration": 0.41,
         "StatAttackPower": 1.0,
         "StatMeleeCrit": 23.8,
+        "StatExpertise": 25.5,
         "StatMeleeHaste": 17.2,
         "StatMeleeHit": 24.2,
         "StatSpellPenetration": 0.19,
@@ -18,6 +21,7 @@
         "StatStrength": 1.1
     },
     "caps": {
-        "HIT": 8
+        "HIT": 8,
+        "EXPERTISE": 6.5
     }
 }

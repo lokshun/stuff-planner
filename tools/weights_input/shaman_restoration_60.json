@@ -1,9 +1,9 @@
 {
     "class": "SHAMAN",
     "spec": "RESTORATION",
-    "source": "Provisoire : estimation, à remplacer par un export WoWSims",
-    "date": "2026-11-02",
-    "version": "provisoire-1",
+    "source": "Provisoire : recalé sur WoWSims (prêtre Sacré)",
+    "date": "2026-12-02",
+    "version": "provisoire-2",
     "reference": "StatHealingPower",
     "phase": "60",
     "ep": {
@@ -14,7 +14,8 @@
         "StatMP5": 2.0,
         "StatSpellCrit": 5.0,
         "StatMeleeCrit": 5.0,
-        "StatStamina": 0.1
+        "StatStamina": 0.1,
+        "StatMeleeHaste": 5.0
     },
     "caps": {}
 }

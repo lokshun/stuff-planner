@@ -1,24 +1,25 @@
 {
     "class": "MAGE",
     "spec": "FIRE",
-    "source": "Provisoire : estimation, à remplacer par un export WoWSims",
-    "date": "2026-11-02",
-    "version": "provisoire-1",
+    "source": "Provisoire : recalé sur WoWSims (Ombre, Équilibre, Élémentaire)",
+    "date": "2026-12-02",
+    "version": "provisoire-2",
     "reference": "StatSpellPower",
     "phase": "60",
     "ep": {
         "StatSpellPower": 1.0,
         "StatSpellDamage": 1.0,
-        "StatSpellHit": 14.0,
+        "StatSpellHit": 12.0,
         "StatSpellCrit": 9.0,
-        "StatMeleeHit": 14.0,
+        "StatMeleeHit": 12.0,
         "StatMeleeCrit": 9.0,
         "StatIntellect": 0.35,
         "StatSpirit": 0.1,
         "StatMP5": 0.6,
         "StatStamina": 0.1,
         "StatSpellPenetration": 0.2,
-        "StatFirePower": 1.0
+        "StatFirePower": 1.0,
+        "StatMeleeHaste": 10.0
     },
     "caps": {
         "HIT": 17,

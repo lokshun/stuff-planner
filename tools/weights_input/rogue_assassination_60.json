@@ -3,14 +3,17 @@
     "spec": "ASSASSINATION",
     "phase": "60",
     "source": "WoWSims Forever, preset « Assassination » (ui/specs/rogue/dps/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatAttackPower",
     "ep": {
         "PseudoStatMainHandDps": 8.44,
+        "PseudoStatOffHandDps": 4.16,
         "StatAgility": 2.06,
+        "StatArmorPenetration": 0.4,
         "StatAttackPower": 1.0,
         "StatMeleeCrit": 28.28,
+        "StatExpertise": 27.7,
         "StatMeleeHaste": 19.3,
         "StatMeleeHit": 28.0,
         "StatSpellPenetration": 0.65,
@@ -18,6 +21,7 @@
         "StatStrength": 1.1
     },
     "caps": {
-        "HIT": 8
+        "HIT": 8,
+        "EXPERTISE": 6.5
     }
 }

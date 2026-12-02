@@ -3,24 +3,28 @@
     "spec": "RETRIBUTION",
     "phase": "60",
     "source": "WoWSims Forever, preset « Unsealed Wrath » (ui/specs/paladin/retribution/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatAttackPower",
     "ep": {
-        "PseudoStatMainHandDps": 13.85,
-        "StatAgility": 2.23,
+        "PseudoStatMainHandDps": 14.14,
+        "StatAgility": 1.91,
+        "StatArmorPenetration": 0.23,
         "StatAttackPower": 1.0,
-        "StatMeleeCrit": 43.12,
-        "StatMeleeHaste": 228.7,
-        "StatMeleeHit": 68.3,
-        "StatIntellect": 2.06,
-        "StatMP5": 0.23,
-        "StatSpellDamage": 2.36,
-        "StatSpellPower": 2.36,
-        "StatSpellPenetration": 0.01,
+        "StatMeleeCrit": 38.36,
+        "StatExpertise": 54.5,
+        "StatMeleeHaste": 35.3,
+        "StatMeleeHit": 77.6,
+        "StatHolyPower": 1.59,
+        "StatIntellect": 1.48,
+        "StatMP5": 0.01,
+        "StatSpellDamage": 1.95,
+        "StatSpellPower": 1.95,
+        "StatSpellPenetration": 0.66,
         "StatStrength": 2.4
     },
     "caps": {
-        "HIT": 8
+        "HIT": 8,
+        "EXPERTISE": 6.5
     }
 }

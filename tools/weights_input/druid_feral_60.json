@@ -3,19 +3,25 @@
     "spec": "FERAL",
     "phase": "60",
     "source": "WoWSims Forever, preset « Cat » (ui/specs/druid/feralcat/presets.ts)",
-    "date": "2026-11-02",
-    "version": "62c923e",
+    "date": "2026-12-02",
+    "version": "403367c",
     "reference": "StatAttackPower",
     "ep": {
-        "PseudoStatMainHandDps": 2.0463,
-        "StatAgility": 0.5159,
-        "StatAttackPower": 0.2047,
-        "StatMeleeCrit": 5.3226,
-        "StatMeleeHaste": 2.9461,
-        "StatMeleeHit": 4.079,
-        "StatStrength": 0.4963
+        "PseudoStatMainHandDps": 2.1684,
+        "StatAgility": 0.6774,
+        "StatArmorPenetration": 0.0826,
+        "StatAttackPower": 0.2448,
+        "StatMeleeCrit": 7.4241,
+        "StatExpertise": 5.4984,
+        "StatMeleeHaste": 2.0705,
+        "StatMeleeHit": 5.7507,
+        "StatIntellect": 0.0512,
+        "StatMP5": 0.0717,
+        "StatSpirit": 0.0214,
+        "StatStrength": 0.5977
     },
     "caps": {
-        "HIT": 8
+        "HIT": 8,
+        "EXPERTISE": 6.5
     }
 }
