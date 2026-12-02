@@ -8,6 +8,10 @@
 -- Table d'après Classic : maille (chasseur, chaman) et plaque (guerrier, paladin) à 40 ;
 -- armes que la classe peut apprendre d'un maître d'armes ; reliques par classe.
 -- Toute autre classe d'objet, classe de joueur ou sous-classe inconnue : false.
+--   preferred(class, level) -> sous-classe d'armure principale (4 plaques, 3 mailles, 2 cuir, 1 tissu) | nil :
+--     plaques (guerrier, paladin), mailles (chasseur, chaman) dès 40, avant le meilleur type appris.
+--   isOffArmor(class, level, fields) -> bool : armure tissu à plaques hors cape, d'un autre type que preferred
+--     (cou, anneaux, bijoux, boucliers, reliques, armes : false ; classe inconnue : false).
 
 local _, ns = ...
 
@@ -85,6 +89,28 @@ local CLASSES = {
     MAGE = { armor = armor({}), weapons = weapons({ SWORD1H, STAFF, DAGGER, WAND }) },
     WARLOCK = { armor = armor({}), weapons = weapons({ SWORD1H, STAFF, DAGGER, WAND }) },
 }
+
+local CLOAK = 16
+local PREFERRED = {
+    WARRIOR = { ARMOR_MAIL, ARMOR_PLATE }, PALADIN = { ARMOR_MAIL, ARMOR_PLATE },
+    HUNTER = { ARMOR_LEATHER, ARMOR_MAIL }, SHAMAN = { ARMOR_LEATHER, ARMOR_MAIL },
+    ROGUE = { ARMOR_LEATHER, ARMOR_LEATHER }, DRUID = { ARMOR_LEATHER, ARMOR_LEATHER },
+    PRIEST = { ARMOR_CLOTH, ARMOR_CLOTH }, MAGE = { ARMOR_CLOTH, ARMOR_CLOTH }, WARLOCK = { ARMOR_CLOTH, ARMOR_CLOTH },
+}
+
+function Proficiency.preferred(class, level)
+    local pair = class and PREFERRED[class]
+    return pair and pair[(level or 1) >= UPGRADE_LEVEL and 2 or 1]
+end
+
+function Proficiency.isOffArmor(class, level, fields)
+    local subClass = fields.itemClass == ARMOR and fields.slot ~= CLOAK and fields.itemSubClass
+    if not subClass or subClass < ARMOR_CLOTH or subClass > ARMOR_PLATE then
+        return false
+    end
+    local preferred = Proficiency.preferred(class, level)
+    return preferred ~= nil and subClass ~= preferred
+end
 
 local function canWield(rules, subClass, opts)
     if subClass == WEAPON_MISC or subClass == FISHING_POLE then

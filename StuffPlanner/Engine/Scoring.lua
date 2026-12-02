@@ -26,8 +26,8 @@
 --     ({slot, itemClass, itemSubClass, classMask?, stats} : objet lu en jeu, hors base ou à suffixe) ;
 --     cache par (key, empreinte) si key est donnée, aucun sinon.
 --     player.equippedTypes = {[slot]=InventoryType} facultatif : objets portés hors base (deux-mains).
---   profile.fallback = {weights, caps} facultatif (profil personnalisé : poids par défaut de la classe) : si
---     abs <= 0 (hors marginal), delta.fallback = gain selon ces poids s'il est > 0 (mêmes emplacements).
+--   profile.fallback = {weights, caps} facultatif (profil personnalisé : poids par défaut de la classe) : si abs
+--     <= 0 (hors marginal, hors ArmorFilter), delta.fallback = gain selon ces poids s'il est > 0 (mêmes emplacements).
 --   setMinPct(value) -> Threshold.set (réglage scoring.minPct) ; cache vidé si le seuil change.
 --   fallbackOf(delta) -> {abs = delta.fallback, slot, fallback = true} | nil (gain > 0 ou sans repli)
 --   invalidate() -> vide le cache et les empreintes (instantané ou profil modifié sur place).
@@ -227,8 +227,9 @@ local function compute(itemID, fields, player, profile, data)
     if best and ns.Threshold then
         ns.Threshold.apply(best, before, player, profile, data)
     end
+    local off = best and ns.ArmorFilter and ns.ArmorFilter.apply(best, fields, player)
     ns.Effects.mark(best, fields, player, profile, data)
-    if best and best.abs <= 0 and not best.marginal and profile.fallback then
+    if best and best.abs <= 0 and not best.marginal and not off and profile.fallback then
         local other = bestOf(options, stats, player, profile.fallback, data)
         best.fallback = other and other.abs > 0 and other.abs or nil
     end

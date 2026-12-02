@@ -13,7 +13,8 @@
 --     l'est. SP_SECONDARY_CHANGED : oublié, puis SP_RESULTS_UPDATED (hors calcul en cours).
 -- SP_PLAYER_CHANGED : nouvel instantané, seuls les objets touchés sont oubliés (Recompute) ;
 -- SP_PROFILE_CHANGED, SP_DATA_READY, SP_ITEMS_CONFIRMED (stats lues en jeu), SP_QUEST_OBSERVED
--- (récompenses observées) : tout est oublié. Seuil d'amélioration (Scoring.setMinPct) : réglage scoring.minPct
+-- (récompenses observées) : tout est oublié. Seuil d'amélioration (Scoring.setMinPct) : réglage scoring.minPct ;
+-- type d'armure principal (ArmorFilter.set) : réglage scoring.bestArmor, même traitement
 -- lu à SP_DATA_READY ; changé (SP_OPTION_CHANGED) : posé puis tout est oublié.
 -- Puis calcul des récompenses de la zone et des voisines (Data.neighbors) par coroutine,
 -- Loader.SLICE_MS par image, en pause en combat ; enfin SP_RESULTS_UPDATED,
@@ -153,11 +154,15 @@ end)
 ns:On("SP_PROFILE_CHANGED", restart)
 ns:On("SP_DATA_READY", function()
     ns.Scoring.setMinPct(ns.Options.get("scoring.minPct"))
+    ns.ArmorFilter.set(ns.Options.get("scoring.bestArmor"))
     restart()
 end)
 ns:On("SP_OPTION_CHANGED", function(key, value)
     if key == "scoring.minPct" then
         ns.Scoring.setMinPct(value)
+        restart()
+    elseif key == "scoring.bestArmor" then
+        ns.ArmorFilter.set(value)
         restart()
     end
 end)

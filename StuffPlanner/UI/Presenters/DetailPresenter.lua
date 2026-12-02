@@ -58,7 +58,7 @@ local function rowsFor(list, quest, player, profile, data, markBest)
     for i, itemID in ipairs(list or {}) do
         local delta = profile and ns.Scoring.delta(itemID, player, profile, data)
         local entry = { itemID = itemID, source = { type = "quest", id = quest.id } }
-        if delta and delta.abs ~= 0 then
+        if delta and (delta.abs ~= 0 or delta.offArmor) then
             entry.delta = delta
             if markBest and delta.abs > 0 and (not best or delta.abs > rows[best].delta) then
                 best = i

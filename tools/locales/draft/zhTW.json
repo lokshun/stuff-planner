@@ -507,5 +507,9 @@
   "OPTION_SCORING_MINPCT_TIP": "低於被替換物品評分該比例（且低於半分）的提升視為相當，不作為提升推薦。",
   "TAG_UNCERTAIN": "效果未計入",
   "TOOLTIP_UNCERTAIN": "%s（效果未計入）",
-  "WHY_UNCERTAIN": "此設定檔沒有該使用、裝備或擊中時效果的數值：請自行判斷收益。"
+  "WHY_UNCERTAIN": "此設定檔沒有該使用、裝備或擊中時效果的數值：請自行判斷收益。",
+  "OPTION_SCORING_BESTARMOR": "僅主護甲類型",
+  "OPTION_SCORING_BESTARMOR_TIP": "非主護甲類型的護甲（戰士和聖騎士40級起為鎧甲，獵人和薩滿40級起為鎖甲，盜賊和德魯伊為皮甲，施法者為布甲）不列入提升列表。滑鼠提示和任務頁面仍顯示其提升。",
+  "TAG_OFF_ARMOR": "次要護甲類型",
+  "TOOLTIP_OFF_ARMOR": "%s（次要護甲類型）"
 }

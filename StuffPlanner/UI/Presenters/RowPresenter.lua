@@ -11,8 +11,7 @@
 --            unconfirmed (bool), badge (L.BADGE_UNCONFIRMED | nil), badgeColor,
 --            questState (entry.questState : "log" | "level" | "prereq" | nil, voir Chat.bestInZone),
 --            stateText ("" sans état ; « niv. N » = reqLevel de la quête, minLevel de l'instance), stateColor,
---            unavailable (bool : "level" ou "prereq"),
---            slot (entry.delta.slot : emplacement comparé, nil sans delta),
+--            unavailable (bool : "level" ou "prereq"), slot (entry.delta.slot : emplacement comparé, nil sans delta),
 --            gainLabel (= gainText, points signés : « +2.5 », « -0.50 », « 0.00 » ; pas de flèche, absente
 --              de certaines polices ; "" sans delta ; non confirmé : rien de plus, le badge le dit),
 --            secondaryLabel (SecondaryGain.value du profil secondaire, lignes avec delta seulement) | nil,
@@ -20,13 +19,12 @@
 --            conditionText (ConditionPresenter.text(entry.condition) | nil : couleur warning après l'état),
 --            detailText (états colorés — état de quête, condition, puis badge — séparés par « · »,
 --              puis sourceText sans couleur), dimmed (= unavailable : ligne grisée)}
---   isChain(quest) -> bool : quête à prérequis (suite de quêtes : quest.prereq non vide ; Questie et la base
---     donnent {} pour une quête seule) ; quest = data.quest(id) | nil
+--   isChain(quest) -> bool : quête à prérequis (quest.prereq non vide, {} si seule) ; quest = data.quest(id)
 --   questOrigin(questID, data) -> L.SOURCE_ORIGIN (L.TAG_CHAIN si isChain, sinon L.TAG_QUEST ; nom de quête) ;
 --     pour les textes sans le tag coloré de detailText (info-bulles, parcours, liste cible, autres sources, chat)
---   offProfile (delta.fallback : repli hors profil, Scoring.fallbackOf), uncertain (delta.uncertain : effet non
---     chiffré, Engine/Effects) : gainLabel entre parenthèses, couleur muted, sans flèche ; L.TAG_OFF_PROFILE,
---     sinon L.TAG_UNCERTAIN, en tête de detailText
+--   offProfile (delta.fallback, Scoring.fallbackOf), uncertain (delta.uncertain : effet non chiffré), offArmor
+--     (delta.offArmor, gain réel montré, ArmorFilter) : gainLabel entre parenthèses, muted, sans flèche ;
+--     L.TAG_OFF_PROFILE, sinon L.TAG_UNCERTAIN, sinon L.TAG_OFF_ARMOR, en tête de detailText
 --   kindText, kindColor (quête : L.TAG_CHAIN si isChain, sinon L.TAG_QUEST, couleur title ; artisanat :
 --     L.SOURCE_CRAFT, couleur craft, sourceText omis de detailText) : en couleur dans detailText, avant le tag
 --   lowDrop (isLowDrop(entry.source)) ; isLowDrop(source) -> bool : butin incertain (world, instance sans npcID)
@@ -62,8 +60,8 @@ function RowPresenter.gain(delta)
         return "", "", theme.colors.neutral
     end
     local abs = delta.abs
-    local text = ns.Format.points(abs)
-    if delta.fallback or delta.uncertain then
+    local text = ns.Format.points(delta.offArmor or abs)
+    if delta.fallback or delta.uncertain or delta.offArmor then
         return "", "(" .. text .. ")", theme.colors.muted
     elseif abs > 0 then
         return theme.arrows.up, text, theme.colors.gain
@@ -149,6 +147,7 @@ end
 local function detailText(row)
     local parts = {}
     local tag = row.offProfile and L.TAG_OFF_PROFILE or row.uncertain and L.TAG_UNCERTAIN
+        or row.offArmor and L.TAG_OFF_ARMOR
     if tag then
         parts[#parts + 1] = ns.Theme.colorize(tag, ns.Theme.colors.muted)
     end
@@ -202,6 +201,7 @@ function RowPresenter.present(entry, data)
         slot = entry.delta and entry.delta.slot,
         offProfile = entry.delta ~= nil and entry.delta.fallback == true or nil,
         uncertain = entry.delta ~= nil and entry.delta.uncertain or nil,
+        offArmor = entry.delta ~= nil and entry.delta.offArmor ~= nil or nil,
         lowDrop = RowPresenter.isLowDrop(entry.source),
     }
     row.stateText, row.stateColor = RowPresenter.state(entry.questState, levelRecord(entry, data))

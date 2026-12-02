@@ -332,6 +332,7 @@ L.TAG_RAID = "Raid"
 L.TAG_QUEST = "Quête"
 L.TAG_OFF_PROFILE = "Hors profil"
 L.TAG_UNCERTAIN = "Effet à juger"
+L.TAG_OFF_ARMOR = "Type d'armure secondaire"
 L.TAG_CHAIN = "Suite de quêtes"
 L.DETAIL_CHAIN_STEP = "%d. %s"
 L.DETAIL_CHAIN_START = "Commence par %s : %s"
@@ -422,6 +423,7 @@ L.OPTION_BADGES_AUCTION = "Afficher le gain dans la liste de l'hôtel des ventes
 L.TOOLTIP_PER_GOLD = "%s par pièce d'or à l'hôtel des ventes"
 L.TOOLTIP_MARGINAL = "~ équivalent"
 L.TOOLTIP_UNCERTAIN = "%s (effet non compté)"
+L.TOOLTIP_OFF_ARMOR = "%s (type d'armure secondaire)"
 L.OPTION_TOAST_ZONE = "Annoncer les améliorations en entrant dans une zone"
 L.ZONE_TOAST_ONE = "%s : 1 amélioration"
 L.ZONE_TOAST_MANY = "%s : %d améliorations"
@@ -455,6 +457,7 @@ L.OPTION_LOOT_ALERT = "Bandeau quand tombe un objet voulu"
 L.OPTION_LOOT_SOUND = "Son quand tombe un objet voulu"
 L.OPTION_LOOT_MINGAIN = "Gain minimum pour signaler une amélioration"
 L.OPTION_SCORING_MINPCT = "Seuil d'amélioration"
+L.OPTION_SCORING_BESTARMOR = "Type d'armure principal seulement"
 L.LOOT_MIN_GAIN_ANY = "toute amélioration"
 L.OPTION_SHARE_ENABLED = "Partager les confirmations de quête avec la guilde et le groupe (récompenses vues en jeu)"
 L.SHARE_COMMAND_HELP = "état du partage : option, canaux, messages"
@@ -594,6 +597,10 @@ L.OPTION_LOOT_ALERT_TIP = "Objet de la liste cible ou amélioration dans la fen�
 L.OPTION_LOOT_SOUND_TIP = "Son d'avertissement de raid, joué même en combat, pour les mêmes objets que le bandeau."
 L.OPTION_SCORING_MINPCT_TIP = "Un gain sous cette part du score de l'objet remplacé (et sous un demi-point) " ..
     "compte comme équivalent : il n'est pas proposé comme amélioration."
+L.OPTION_SCORING_BESTARMOR_TIP = "Les pièces d'armure d'un autre type que le vôtre (plaques pour " ..
+    "guerriers et paladins dès 40, mailles pour chasseurs et chamans dès 40, cuir pour voleurs et druides, " ..
+    "tissu pour les lanceurs de sorts) sont écartées des listes d'améliorations. Info-bulles et fiches de " ..
+    "quête montrent toujours leur gain."
 L.OPTION_LOOT_MINGAIN_TIP = "Les améliorations plus petites (en points de score) ne sont pas signalées. Les " ..
     "objets de la liste cible le sont toujours."
 L.OPTION_ARROW_ARRIVAL_TIP = "Distance à laquelle un repère est atteint et passe à l'étape suivante."

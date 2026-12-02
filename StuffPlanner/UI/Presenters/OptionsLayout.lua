@@ -21,7 +21,7 @@ local TIPS = {
     ["window.skin"] = true, ["tooltip.alts"] = true, ["questHint.enabled"] = true, ["hud.lines"] = true,
     ["toast.zone"] = true, ["roll.hint"] = true, ["arrow.arrival"] = true, ["waypoint.preferTomTom"] = true,
     ["planner.calibrate"] = true, ["pins.style"] = true, ["loot.alert"] = true, ["loot.sound"] = true,
-    ["loot.minGain"] = true, ["scoring.minPct"] = true,
+    ["loot.minGain"] = true, ["scoring.minPct"] = true, ["scoring.bestArmor"] = true,
 }
 
 local function suffix(key)
@@ -85,7 +85,7 @@ function OptionsLayout.sections()
                 { "direction", L.OPTIONS_COLOR_DIRECTION }, { "gold", L.OPTIONS_COLOR_GOLD } } },
         } },
         { title = L.OPTIONS_SECTION_PLANNER, rows = {
-            check("planner.calibrate"), slider("scoring.minPct", "share"),
+            check("planner.calibrate"), slider("scoring.minPct", "share"), check("scoring.bestArmor"),
         } },
         { title = L.OPTIONS_SECTION_SHARE, rows = {
             { kind = "note", text = L.OPTIONS_SHARE_NOTE }, check("share.enabled"),

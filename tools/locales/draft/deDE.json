@@ -507,5 +507,9 @@
   "OPTION_SCORING_MINPCT_TIP": "Gewinne unter diesem Anteil der Wertung des ersetzten Gegenstands (und unter einem halben Punkt) gelten als gleichwertig: keine Verbesserung.",
   "TAG_UNCERTAIN": "Effekt nicht gewertet",
   "TOOLTIP_UNCERTAIN": "%s (Effekt nicht gewertet)",
-  "WHY_UNCERTAIN": "Benutzen-, Anlegen- oder Trefferchance-Effekt ohne Wert für dieses Profil: Gewinn selbst beurteilen."
+  "WHY_UNCERTAIN": "Benutzen-, Anlegen- oder Trefferchance-Effekt ohne Wert für dieses Profil: Gewinn selbst beurteilen.",
+  "OPTION_SCORING_BESTARMOR": "Nur Hauptrüstungstyp",
+  "OPTION_SCORING_BESTARMOR_TIP": "Rüstungsteile eines anderen Typs als Ihres Haupttyps (Platte für Krieger und Paladine ab 40, Kette für Jäger und Schamanen ab 40, Leder für Schurken und Druiden, Stoff für Zauberwirker) werden aus den Verbesserungslisten ausgeschlossen. Tooltips und Questseiten zeigen ihren Gewinn weiterhin.",
+  "TAG_OFF_ARMOR": "Nebenrüstungstyp",
+  "TOOLTIP_OFF_ARMOR": "%s (Nebenrüstungstyp)"
 }

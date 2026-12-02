@@ -506,5 +506,9 @@
   "OPTION_SCORING_MINPCT_TIP": "교체되는 아이템 점수의 이 비율(및 0.5점) 미만의 이득은 비슷한 것으로 보고 향상으로 제안하지 않습니다.",
   "TAG_UNCERTAIN": "효과 미반영",
   "TOOLTIP_UNCERTAIN": "%s (효과 미반영)",
-  "WHY_UNCERTAIN": "이 프로필에 값이 없는 사용, 착용 또는 적중 시 효과: 이득을 직접 판단하세요."
+  "WHY_UNCERTAIN": "이 프로필에 값이 없는 사용, 착용 또는 적중 시 효과: 이득을 직접 판단하세요.",
+  "OPTION_SCORING_BESTARMOR": "주 방어구 유형만",
+  "OPTION_SCORING_BESTARMOR_TIP": "주 유형이 아닌 방어구(전사·성기사는 40부터 판금, 사냥꾼·주술사는 40부터 사슬, 도적·드루이드는 가죽, 주문시전자는 천)는 향상 목록에서 제외됩니다. 툴팁과 퀘스트 정보에는 이득이 계속 표시됩니다.",
+  "TAG_OFF_ARMOR": "보조 방어구 유형",
+  "TOOLTIP_OFF_ARMOR": "%s (보조 방어구 유형)"
 }

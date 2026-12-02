@@ -6,7 +6,8 @@
 --       jamais d'avertissement) ; price = prix d'hôtel des ventes en cuivre (Prices.get) | nil ;
 --     nil si Scoring.delta ne donne rien (objet inconnu, non équipable…) ;
 --     view = {gain = L.TOOLTIP_GAIN (points signés, Format.points, ou L.TOOLTIP_MARGINAL si delta.marginal
---               (gain sous le seuil, Threshold) ; L.TOOLTIP_UNCERTAIN si delta.uncertain ; sans flèche, absente de la
+--               (gain sous le seuil, Threshold) ; L.TOOLTIP_UNCERTAIN si delta.uncertain ;
+--               L.TOOLTIP_OFF_ARMOR (gain réel delta.offArmor, ArmorFilter) ; sans flèche, absente de la
 --               police des info-bulles ; avec profil secondaire : suivi du nom court du profil (spé connue)),
 --               gainColor, upgrade = gain > 0 ici,
 --             second = L.TOOLTIP_GAIN (SecondaryGain.text : points et nom) | nil sans profil secondaire,
@@ -99,6 +100,7 @@ function TooltipPresenter.build(itemID, player, profile, data, live, price)
     local second, name = ns.SecondaryGain.lookup(itemID, live, player, data)
     local value = delta.marginal and L.TOOLTIP_MARGINAL or ns.Format.points(delta.abs)
     value = delta.uncertain and L.TOOLTIP_UNCERTAIN:format(value) or value
+    value = delta.offArmor and L.TOOLTIP_OFF_ARMOR:format(ns.Format.points(delta.offArmor)) or value
     if second and profile.spec then
         value = L.SECONDARY_GAIN:format(value, ns.ProfilePresenter.shortName(profile))
     end

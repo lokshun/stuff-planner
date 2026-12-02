@@ -507,5 +507,9 @@
   "OPTION_SCORING_MINPCT_TIP": "Ganhos abaixo desta parte da pontuação do item substituído (e abaixo de meio ponto) contam como equivalentes: não são sugeridos.",
   "TAG_UNCERTAIN": "Efeito não contado",
   "TOOLTIP_UNCERTAIN": "%s (efeito não contado)",
-  "WHY_UNCERTAIN": "Efeito de Usar, Equipado ou Chance ao acertar sem valor para este perfil: avalie o ganho você mesmo."
+  "WHY_UNCERTAIN": "Efeito de Usar, Equipado ou Chance ao acertar sem valor para este perfil: avalie o ganho você mesmo.",
+  "OPTION_SCORING_BESTARMOR": "Só o tipo de armadura principal",
+  "OPTION_SCORING_BESTARMOR_TIP": "Peças de armadura de outro tipo que o principal (placas para guerreiros e paladinos a partir do 40, malha para caçadores e xamãs a partir do 40, couro para ladinos e druidas, tecido para conjuradores) ficam fora das listas de melhorias. Dicas e fichas de missão ainda mostram o ganho.",
+  "TAG_OFF_ARMOR": "Tipo de armadura secundário",
+  "TOOLTIP_OFF_ARMOR": "%s (tipo de armadura secundário)"
 }

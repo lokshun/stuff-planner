@@ -21,7 +21,7 @@
 -- 2M portée : player.pairPartners = WeaponPair.partners (candidats hors raid + sacs) posé sur l'instantané
 --   partagé avant le classement (Scoring.invalidate) ; info-bulles et alerte de butin en profitent ensuite.
 --   Option planner.calibrate : opts.tuning = Calibration.tuning(Timings.samples()), changement = invalidate ;
---   scoring.minPct (seuil, posé par Results) : changement = invalidate.
+--   scoring.minPct (seuil), scoring.bestArmor (ArmorFilter), posés par Results : changement = invalidate.
 --   ns.RouteResults.invalidate() -> classements oubliés, SP_ROUTE_UPDATED (les onglets redemandent get())
 --   ns.RouteResults.secondsOf(source) -> secondes de la ligne du Parcours pour cette source (type, id ;
 --     entrées et alternatives de tous les paliers de tous les classements gardés, la plus courte) | nil ;
@@ -243,7 +243,7 @@ ns:On("SP_DATA_READY", function()
 end)
 ns:On("SP_PROFILE_CHANGED", invalidate)
 ns:On("SP_OPTION_CHANGED", function(key)
-    if key == "planner.calibrate" or key == "scoring.minPct" then
+    if key == "planner.calibrate" or key == "scoring.minPct" or key == "scoring.bestArmor" then
         RouteResults.invalidate()
     end
 end)

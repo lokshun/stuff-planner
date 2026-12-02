@@ -52,6 +52,7 @@ local CATALOG = {
     { key = "follow.window", default = true, invert = true, path = { "ui", "follow", "hidden" } },
     { key = "waypoint.preferTomTom", default = true, invert = true, path = { "ui", "waypointNoTomTom" } },
     { key = "scoring.minPct", default = 1, min = 0, max = 5, step = 0.5, path = { "scoring", "minPct" } },
+    { key = "scoring.bestArmor", default = true, invert = true, path = { "scoring", "anyArmor" } },
     { key = "planner.calibrate", default = true, invert = true, path = { "planner", "calibrateDisabled" } },
 }
 
