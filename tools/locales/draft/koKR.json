@@ -497,5 +497,7 @@
   "OPTION_LOOT_MINGAIN_TIP": "더 작은 개선(점수 기준)은 알리지 않습니다. 목표 목록 아이템은 항상 알립니다.",
   "STAT_OH_DPS": "초당 공격력 (보조장비)",
   "STAT_RANGED_DPS": "초당 공격력 (원거리)",
-  "GEAR_PAIR_WITH": "%s와(과) 함께"
+  "GEAR_PAIR_WITH": "%s와(과) 함께",
+  "STAT_EXPERTISE": "숙련",
+  "STAT_ARMOR_PEN": "방어구 관통"
 }

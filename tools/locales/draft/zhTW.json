@@ -498,5 +498,7 @@
   "OPTION_LOOT_MINGAIN_TIP": "較小的提升（依評分）不會提示。目標清單物品一律提示。",
   "STAT_OH_DPS": "每秒傷害（副手）",
   "STAT_RANGED_DPS": "每秒傷害（遠程）",
-  "GEAR_PAIR_WITH": "搭配%s"
+  "GEAR_PAIR_WITH": "搭配%s",
+  "STAT_EXPERTISE": "熟練",
+  "STAT_ARMOR_PEN": "護甲穿透"
 }

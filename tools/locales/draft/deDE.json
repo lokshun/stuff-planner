@@ -498,5 +498,7 @@
   "OPTION_LOOT_MINGAIN_TIP": "Kleinere Verbesserungen (in Wertungspunkten) werden nicht gemeldet. Gegenstände der Zielliste immer.",
   "STAT_OH_DPS": "Schaden pro Sekunde (Schildhand)",
   "STAT_RANGED_DPS": "Schaden pro Sekunde (Distanz)",
-  "GEAR_PAIR_WITH": "mit %s"
+  "GEAR_PAIR_WITH": "mit %s",
+  "STAT_EXPERTISE": "Waffenkunde",
+  "STAT_ARMOR_PEN": "Rüstungsdurchschlag"
 }

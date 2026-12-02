@@ -18,7 +18,7 @@ Importe les objets équipables du client Forever depuis wago.tools (tables DB2 e
   percent(rating, rate) -> pourcentage, entier s'il tombe juste
 Objets gardés : classes arme et armure, emplacement non nul, présents dans ItemSparse.
 Stats : round(budget * StatPercentEditor / 10000), budget = RandPropPoints[ilvl][qualité_colonne].
-  HIT, CRIT, DODGE, PARRY, BLOCK, HASTE en %, comme dans les info-bulles ; le reste en points.
+  HIT, CRIT, DODGE, PARRY, BLOCK, HASTE, EXPERTISE en %, comme dans les info-bulles ; le reste en points.
   ARMOR = round(total[ilvl][matière] * qualité[ilvl] * emplacement) + bonus du code 50 ;
   bouclier : table ItemArmorShield. Vérifié sur info-bulles.
   Absents d'ici : DPS et puissance des sorts des armes de lanceur, ajoutés depuis les scans Spyglass.
@@ -76,11 +76,13 @@ STAT_KEYS = {
     31: "HIT",
     32: "CRIT",
     36: "HASTE",
+    37: "EXPERTISE",
     38: "AP",
     39: "RAP",
     41: "HEALING",
     42: "SPELL_DMG",
     43: "MP5",
+    44: "ARMOR_PEN",
     45: "SPELL_POWER",
     46: "HP5",
     47: "SPELL_PEN",
@@ -99,7 +101,7 @@ STAT_KEYS = {
     88: "SHADOW_DMG",
     89: "ARCANE_DMG",
 }
-RATING_PER_PERCENT = {"HIT": 10, "CRIT": 14, "DODGE": 12, "PARRY": 15, "BLOCK": 5, "HASTE": 10}
+RATING_PER_PERCENT = {"HIT": 10, "CRIT": 14, "DODGE": 12, "PARRY": 15, "BLOCK": 5, "HASTE": 10, "EXPERTISE": 10}
 
 # Colonne de RandPropPoints par InventoryType : celle qui donne des stats entières sur le build.
 # Preuve faible pour 25 (jet) et 28 (relique), trop peu d'objets ou de stats pour trancher.

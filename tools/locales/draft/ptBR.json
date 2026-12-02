@@ -498,5 +498,7 @@
   "OPTION_LOOT_MINGAIN_TIP": "Melhorias menores (em pontos de pontuação) não são avisadas. Itens da lista alvo sempre são.",
   "STAT_OH_DPS": "Dano por Segundo (mão secundária)",
   "STAT_RANGED_DPS": "Dano por Segundo (à distância)",
-  "GEAR_PAIR_WITH": "com %s"
+  "GEAR_PAIR_WITH": "com %s",
+  "STAT_EXPERTISE": "Aptidão",
+  "STAT_ARMOR_PEN": "Penetração de armadura"
 }

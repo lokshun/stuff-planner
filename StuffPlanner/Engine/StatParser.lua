@@ -8,7 +8,7 @@
 --     nombres selon DECIMAL_SEPERATOR et LARGE_NUMBER_SEPERATOR (repli « . » et « , »).
 --   fromLines(lines, patterns) -> {[StatKey]=value} ; lignes non reconnues ignorées
 --   merge(a, b) -> nouvelle table : a, complétée par les clés absentes de b
--- Scores (toucher, critique, esquive, parade, blocage, hâte) convertis en % aux taux Forever.
+-- Scores (toucher, critique, esquive, parade, blocage, hâte, expertise) convertis en % aux taux Forever.
 -- Plusieurs sources pour une même clé : valeurs additionnées.
 -- Résistances : API seule (le format de ligne frFR n'a pas un seul nombre).
 
@@ -21,7 +21,7 @@ ns.StatParser = StatParser
 -- Mêmes taux que tools/sources/wago.py ; variantes « sorts » supposées identiques.
 local RATING_PER_PERCENT = {
     [K.HIT] = 10, [K.SPELL_HIT] = 10, [K.CRIT] = 14, [K.SPELL_CRIT] = 14,
-    [K.DODGE] = 12, [K.PARRY] = 15, [K.BLOCK] = 5, [K.HASTE] = 10,
+    [K.DODGE] = 12, [K.PARRY] = 15, [K.BLOCK] = 5, [K.HASTE] = 10, [K.EXPERTISE] = 10,
 }
 
 -- Suffixe des chaînes ITEM_MOD_<nom> (format de ligne) et ITEM_MOD_<nom>_SHORT (clé d'API).
@@ -31,6 +31,7 @@ local MODS = {
     HIT_RATING = K.HIT, HIT_MELEE_RATING = K.HIT, HIT_RANGED_RATING = K.HIT, HIT_SPELL_RATING = K.SPELL_HIT,
     CRIT_RATING = K.CRIT, CRIT_MELEE_RATING = K.CRIT, CRIT_RANGED_RATING = K.CRIT,
     CRIT_SPELL_RATING = K.SPELL_CRIT, HASTE_RATING = K.HASTE,
+    EXPERTISE_RATING = K.EXPERTISE, ARMOR_PENETRATION_RATING = K.ARMOR_PEN,
     SPELL_POWER = K.SPELL_POWER, SPELL_DAMAGE_DONE = K.SPELL_DMG, SPELL_HEALING_DONE = K.HEALING,
     HOLY_DAMAGE_DONE = K.HOLY_DMG, FIRE_DAMAGE_DONE = K.FIRE_DMG, NATURE_DAMAGE_DONE = K.NATURE_DMG,
     FROST_DAMAGE_DONE = K.FROST_DMG, SHADOW_DAMAGE_DONE = K.SHADOW_DMG, ARCANE_DAMAGE_DONE = K.ARCANE_DMG,
