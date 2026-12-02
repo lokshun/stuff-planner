@@ -23,6 +23,7 @@ there. The page is rebuilt around one question: which profile scores my items, a
 - The "Advanced settings" and "My stats" sections are gone: their content lives in the card and the editor.
 - New setting (Planner section): show gains in points or as a percentage of your total equipped score, everywhere
   a gain is shown (lists, tooltips, badges, loot alert, zone toast, dungeons, `/splan best`).
+- Map and minimap pins: the tooltip tells whether the quest is already in your quest log.
 
 ## 2.6.0 — unreleased
 

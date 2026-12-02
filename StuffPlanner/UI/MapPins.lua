@@ -11,7 +11,8 @@
 --   de la carte.
 -- Cible du repère sans épingle (première quête d'une suite, Waypoint.current) : épingle de plus, icône de
 --   quête disponible ; toutes refaites sur SP_WAYPOINT_CHANGED.
--- Survol : quête, meilleur objet et gain ; clic : fiche (QuestDetail.show) ; Maj+clic : lien de l'objet.
+-- Survol : quête, état du journal (Compat.IsOnQuest, lu au survol), meilleur objet et gain ;
+-- clic : fiche (QuestDetail.show) ; Maj+clic : lien de l'objet.
 -- Rafraîchies sur SP_RESULTS_UPDATED (Results) ; jamais en combat (reporté).
 -- MapPins.focus(target) : ping pulsant au donneur ({mapID, x, y, title?, giver?}), même épingles masquées ;
 --   retiré à la fermeture de la carte ; false sans HereBeDragons.
@@ -51,6 +52,9 @@ local function showTooltip(pin)
     end
     GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
     GameTooltip:AddLine(ns.Names.quest(data.questID), 1, 0.82, 0)
+    local inLog = ns.Compat.IsOnQuest(data.questID)
+    local color = inLog and ns.Theme.colors.gain or ns.Theme.colors.muted
+    GameTooltip:AddLine(inLog and L.PIN_IN_LOG or L.PIN_NOT_IN_LOG, color.r, color.g, color.b)
     if data.itemID then
         local row = ns.RowPresenter.present({ itemID = data.itemID, delta = data.delta }, ns.Data)
         GameTooltip:AddDoubleLine(row.name, row.gainText, row.nameColor.r, row.nameColor.g, row.nameColor.b,
