@@ -15,10 +15,13 @@
 --     tête si manual, puis les options non actives
 --   customEntries(ctx) -> {{key, label}, …} : menu ⋯ d'un profil personnalisé ; ctx = {active, secondary} ;
 --     use, compare | uncompare (sauf actif), puis rename, export, delete
---   editorState(ctx) -> {basedOnText, noteText, dirty, statusText, canSave, canSaveAs, confirmBack} ;
---     ctx = {base = profil de départ ?, editingID ?, saved = {order, caps} ?, draft = {order, caps}} ;
---     dirty = draft diffère de saved (ordre ou plafonds) ; canSave = editingID et dirty et ordre non vide ;
---     canSaveAs = ordre non vide ; confirmBack = dirty
+--   editorState(ctx) -> {titleText, basedOnText, noteText, dirty, statusText, canSave, canSaveAs, canCancel,
+--     confirmBack, backText} ; ctx = {base = profil de départ ?, editingID ?, name = nom du profil modifié ?,
+--     saved = {order, caps} ?, draft = {order, caps}, confirming = Retour déjà cliqué ?} ;
+--     titleText = PRIORITY_TITLE_EDIT (name) si editingID, sinon PRIORITY_TITLE_NEW ;
+--     dirty = draft diffère de saved (ordre ou plafonds) ;
+--     canSave = editingID et dirty et ordre non vide ; canSaveAs = ordre non vide ; canCancel = confirmBack =
+--     dirty ; backText = L.PRIORITY_BACK_CONFIRM si confirming et dirty, sinon L.PRIORITY_BACK
 --   list(grid, get, auto?) -> grid (ProfilePresenter.grid) complété : auto.text = autoLabel(auto) ; text de
 --     chaque case (cellText, libellé de phase si vide) et de chaque extra (libellé), PROFILE_TAG_COMPARED si
 --     comparé ; mineText = L.PROFILE_MINE ("" sans profil personnel), importText = L.PROFILE_IMPORT_OPEN
@@ -217,13 +220,16 @@ function ProfilePagePresenter.editorState(ctx)
     local order = draft.order or {}
     local dirty = not (sameOrder(saved.order or {}, order) and sameCaps(saved.caps or {}, draft.caps or {}))
     return {
+        titleText = ctx.editingID and L.PRIORITY_TITLE_EDIT:format(ctx.name or "") or L.PRIORITY_TITLE_NEW,
         basedOnText = ctx.base and L.PRIORITY_BASED_ON:format(ns.ProfilePresenter.label(ctx.base)) or "",
         noteText = L.PRIORITY_DEFAULTS_KEPT,
         dirty = dirty,
         statusText = dirty and L.PRIORITY_UNSAVED or "",
         canSave = ctx.editingID ~= nil and dirty and #order > 0,
         canSaveAs = #order > 0,
+        canCancel = dirty,
         confirmBack = dirty,
+        backText = (ctx.confirming and dirty) and L.PRIORITY_BACK_CONFIRM or L.PRIORITY_BACK,
     }
 end
 

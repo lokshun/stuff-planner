@@ -1,5 +1,6 @@
 -- CONTRAT
--- Lignes de « Mes stats » : rang et stat, poids, flèches haut/bas, x, plafond en % (stats plafonnables).
+-- Lignes de l'éditeur « Personnaliser » : rang et stat sur une barre de poids (data.share), poids, flèches
+-- haut/bas, x, plafond en % (stats plafonnables).
 -- Cadres seulement (vérifiés en jeu). Charger après Theme.lua, avant PriorityList.lua.
 --   ns.PriorityRows.ROW_HEIGHT, ARROW_SIZE, ARROW_TEXTURE, ARROW_UP, ARROW_DOWN, SMALL_BUTTON (repris par
 --     le bouton « Ajouter » et AltLines)
@@ -28,6 +29,7 @@ PriorityRows.ARROW_UP = { 1, 0, 0, 0, 1, 1, 0, 1 }
 
 local SMALL_BUTTON = PriorityRows.SMALL_BUTTON
 local CAP_WIDTH = 40
+local LABEL_WIDTH = 220
 local ARROW_UP = PriorityRows.ARROW_UP
 
 function PriorityRows.smallButton(parent, text, onClick)
@@ -85,9 +87,14 @@ function PriorityRows.create(parent, index, handlers)
     local theme = ns.Theme
     local line = CreateFrame("Frame", nil, parent)
     line:SetSize(400, PriorityRows.ROW_HEIGHT)
+    line.bar = line:CreateTexture(nil, "BACKGROUND")
+    line.bar:SetPoint("TOPLEFT", 0, -2)
+    line.bar:SetPoint("BOTTOMLEFT", 0, 2)
+    local gain = theme.colors.gain
+    line.bar:SetColorTexture(gain.r, gain.g, gain.b, 0.25)
     line.label = line:CreateFontString(nil, "OVERLAY", theme.fonts.body)
-    line.label:SetPoint("LEFT")
-    line.label:SetWidth(220)
+    line.label:SetPoint("LEFT", 4, 0)
+    line.label:SetWidth(LABEL_WIDTH - 4)
     line.label:SetJustifyH("LEFT")
     line.weight = line:CreateFontString(nil, "OVERLAY", theme.fonts.small)
     line.weight:SetPoint("LEFT", 225, 0)
@@ -116,6 +123,9 @@ function PriorityRows.render(line, data, count)
         return
     end
     line.label:SetText(data.label)
+    local share = data.share or 0
+    line.bar:SetShown(share > 0)
+    line.bar:SetWidth(math.max(1, share * LABEL_WIDTH))
     line.weight:SetText(data.weightText)
     line.up:SetEnabled(line.index > 1)
     line.down:SetEnabled(line.index < count)

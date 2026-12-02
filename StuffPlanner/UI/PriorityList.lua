@@ -1,15 +1,18 @@
 -- CONTRAT
--- Section « Mes stats » de l'onglet Profil : l'utilisateur classe autant de stats qu'il veut, l'addon en
--- déduit les poids (ns.Priorities). Charger après Profiles/Priorities.lua, ProfilePresenter.lua,
--- StatPicker.lua et PriorityRows.lua (lignes, plafonds HIT et SPELL_HIT saisis en %, préremplis à l'ajout
--- par Priorities.defaultCap).
---   ns.PriorityList.create(parent) -> frame ; refresh() -> hauteur (pixels) : redessine, lignes en pool,
---     hauteur selon le nombre de stats ; aide « le poids baisse de N % » (Priorities.decay) ; 0 avant create
--- Brouillon local : ordre du profil actif (order s'il vient des priorités, sinon poids décroissants)
--- et plafonds de ce profil ; repris tant qu'il n'a pas été modifié. Ajouter (menu ns.StatPicker, groupé),
--- flèches haut/bas, x, « Partir du profil de la spé » (Profiles.baseID), « Appliquer » -> Profiles.saveCustom :
--- écrase le profil personnalisé actif, sinon en crée un (ProfilePresenter.newName « Mes stats ») ; « Nouveau
--- profil » (visible si le profil actif est personnalisé) en crée toujours un ; plein : L.PROFILE_ERR_FULL.
+-- Mode « Personnaliser » de l'onglet Profil : éditeur plein (remplace la vue Poids) où l'utilisateur classe
+-- autant de stats qu'il veut, l'addon en déduit les poids (ns.Priorities). Charger après
+-- Profiles/Priorities.lua, ProfilePresenter.lua, ProfilePagePresenter.lua, StatPicker.lua, PriorityRows.lua
+-- (lignes à barre de poids, plafonds HIT et SPELL_HIT saisis en %, préremplis à l'ajout par
+-- Priorities.defaultCap) et PriorityEditor.lua (cadres).
+--   ns.PriorityList.create(parent, onClose) -> frame ; onClose() : Retour (l'appelant rend la vue Poids)
+--   ns.PriorityList.open() : brouillon = ordre du profil actif (order s'il vient des priorités, sinon poids
+--     décroissants) et ses plafonds ; profil personnel actif = modifié (Enregistrer), sinon nouveau
+--   ns.PriorityList.refresh() -> hauteur (pixels) ; 0 avant create
+-- Textes et boutons : ProfilePagePresenter.editorState (titre, « basé sur », note, « Modifications non
+-- enregistrées »). Retour avec brouillon : le bouton demande confirmation, second clic = quitter.
+-- Enregistrer -> Profiles.saveCustom(id) ; Enregistrer sous… -> champ de nom (ProfilePresenter.newName
+-- « Mes stats »), Entrée = nouveau profil, Échap annule ; Annuler = brouillon rendu au dernier enregistré ;
+-- Repartir de la spé = ordre et plafonds de Profiles.baseID. Plein : L.PROFILE_ERR_FULL.
 -- saveCustom émet SP_PROFILE_CHANGED (onglet Zone, mini-suivi).
 
 local _, ns = ...
@@ -20,21 +23,14 @@ local PriorityList = {}
 ns.PriorityList = PriorityList
 
 local ROW_HEIGHT = ns.PriorityRows.ROW_HEIGHT
-local BUTTON_HEIGHT = 22
-local ARROW_SIZE = ns.PriorityRows.ARROW_SIZE
 
-local section, hint, addButton, saveNewButton, statusText
+local ui, closeHandler
 local rows = {}
-local draft -- {order, caps, source, dirty}
+-- contexte de ProfilePagePresenter.editorState : {draft = {order, caps}, base, editingID, name,
+-- saved = {order, caps}, confirming} ; plus message, messageColor (erreur ou « enregistré »)
+local editor
 
-local function setStatus(text, color)
-    statusText:SetText(text or "")
-    if color then
-        statusText:SetTextColor(color.r, color.g, color.b)
-    end
-end
-
-local function startDraft(profile, dirty)
+local function copy(profile)
     local order = {}
     for i, key in ipairs(profile and (profile.order or ns.Priorities.fromWeights(profile.weights)) or {}) do
         order[i] = key
@@ -43,179 +39,186 @@ local function startDraft(profile, dirty)
     for key, value in pairs(profile and profile.caps or {}) do
         caps[key] = value
     end
-    draft = {
-        order = order,
-        caps = caps,
-        source = ns.Profiles.active(),
-        dirty = dirty,
-    }
+    return order, caps
+end
+
+local function setMessage(text, color)
+    editor.message, editor.messageColor = text, color
+end
+
+-- Toute modification du brouillon efface le message et annule une demande de retour.
+local function changed()
+    editor.confirming = false
+    setMessage(nil)
+    return PriorityList.refresh()
 end
 
 local function edit(order)
-    draft.order = order
-    draft.dirty = true
-    setStatus("")
-    PriorityList.refresh()
+    editor.draft.order = order
+    changed()
 end
 
 local function onCap(index, text)
-    local key = draft.order[index]
+    local key = editor.draft.order[index]
     if not key then
         return
     end
     local cap, code = ns.Priorities.parseCap(text)
     if not cap and code ~= "EMPTY" then
-        setStatus(L.PRIORITY_CAP_INVALID, ns.Theme.colors.loss)
-    elseif draft.caps[key] ~= cap then
-        draft.caps[key] = cap
-        draft.dirty = true
-        setStatus("")
+        setMessage(L.PRIORITY_CAP_INVALID, ns.Theme.colors.loss)
+        PriorityList.refresh()
+    elseif editor.draft.caps[key] ~= cap then
+        editor.draft.caps[key] = cap
+        changed()
+    else
+        PriorityList.refresh()
     end
-    PriorityList.refresh()
 end
 
 local handlers = {
     move = function(index, delta)
-        edit(ns.Priorities.move(draft.order, index, delta))
+        edit(ns.Priorities.move(editor.draft.order, index, delta))
     end,
     remove = function(index)
-        edit(ns.Priorities.remove(draft.order, index))
+        edit(ns.Priorities.remove(editor.draft.order, index))
     end,
     cap = onCap,
 }
 
-local function button(parent, text, onClick)
-    local result = ns.Skin.button(parent)
-    result:SetText(text)
-    result:SetSize(result:GetFontString():GetStringWidth() + 24, BUTTON_HEIGHT)
-    result:SetScript("OnClick", onClick)
-    return result
-end
-
 local function row(index)
     local line = rows[index]
     if not line then
-        line = ns.PriorityRows.create(section, index, handlers)
-        line:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -ns.Theme.spacing.gap - (index - 1) * ROW_HEIGHT)
+        line = ns.PriorityRows.create(ui.frame, index, handlers)
+        line:SetPoint("TOPLEFT", ui.hint, "BOTTOMLEFT", 0, -ns.Theme.spacing.gap - (index - 1) * ROW_HEIGHT)
         rows[index] = line
     end
     return line
 end
 
-local STATUS_HEIGHT = 14
-
--- Aide, lignes visibles, bouton « Ajouter » sous la dernière ; rend la hauteur de la section.
-local function layout(count)
-    local gap = ns.Theme.spacing.gap
-    local decay = ns.Priorities.decay(count)
-    hint:SetText(L.PRIORITY_HINT .. " " .. L.PRIORITY_DECAY:format(math.floor((1 - decay) * 100 + 0.5)))
-    local rowsHeight = count * ROW_HEIGHT
-    addButton:ClearAllPoints()
-    addButton:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -2 * gap - rowsHeight)
-    addButton:SetEnabled(#ns.Priorities.candidates(draft.order) > 0)
-    local height = hint:GetStringHeight() + rowsHeight + 2 * BUTTON_HEIGHT + STATUS_HEIGHT + 5 * gap
-    section:SetHeight(height)
-    return height
-end
-
 -- Stat plafonnable ajoutée sans plafond : celui du profil de spé, sinon la valeur connue de sa phase.
 local function fillCap(key)
-    if draft.caps[key] ~= nil then
+    if editor.draft.caps[key] ~= nil then
         return
     end
     local baseID = ns.Profiles.baseID()
     local base = baseID and ns.Profiles.get(baseID)
-    draft.caps[key] = ns.Priorities.defaultCap(key, base and base.phase, base and base.caps)
+    editor.draft.caps[key] = ns.Priorities.defaultCap(key, base and base.phase, base and base.caps)
 end
 
 local function onAdd()
-    ns.StatPicker.open(addButton, ns.ProfilePresenter.statGroups(draft.order), function(key)
+    ns.StatPicker.open(ui.add, ns.ProfilePresenter.statGroups(editor.draft.order), function(key)
         fillCap(key)
-        edit(ns.Priorities.add(draft.order, key))
+        edit(ns.Priorities.add(editor.draft.order, key))
     end)
 end
 
-local function onFromSpec()
-    local baseID = ns.Profiles.baseID()
-    startDraft(baseID and ns.Profiles.get(baseID), true)
-    setStatus("")
-    PriorityList.refresh()
+local function closeName()
+    ui.nameBox:ClearFocus()
+    ui.nameBox:Hide()
 end
 
--- id nil : nouveau profil personnalisé, nommé « Mes stats » (numéroté si le nom est pris).
-local function save(id)
+-- id nil : nouveau profil nommé name. Le brouillon devient l'état enregistré du profil sauvé.
+local function save(id, name)
+    local draft = editor.draft
     local weights, code, detail = ns.Priorities.toWeights(draft.order)
     if not weights then
         local message = code == "EMPTY" and L.PRIORITY_EMPTY or ns.ProfilePresenter.importError(code, detail)
-        setStatus(message, ns.Theme.colors.loss)
-        return
+        setMessage(message, ns.Theme.colors.loss)
+        return PriorityList.refresh()
     end
-    local name = not id and ns.ProfilePresenter.newName(L.PROFILE_MY_STATS, ns.Profiles.available(),
-        ns.Profiles.get) or nil
-    if not ns.Profiles.saveCustom(id, name, { weights = weights, caps = draft.caps, order = draft.order }) then
-        setStatus(L.PROFILE_ERR_FULL, ns.Theme.colors.loss)
-        return
+    local savedID = ns.Profiles.saveCustom(id, name, { weights = weights, caps = draft.caps, order = draft.order })
+    if not savedID then
+        setMessage(L.PROFILE_ERR_FULL, ns.Theme.colors.loss)
+        return PriorityList.refresh()
     end
-    startDraft(ns.Profiles.active(), false)
-    setStatus(L.PRIORITY_APPLIED, ns.Theme.colors.gain)
+    local label = ns.ProfilePresenter.label(ns.Profiles.get(savedID))
+    local order, caps = copy(draft)
+    editor.saved = { order = order, caps = caps }
+    editor.editingID, editor.name, editor.confirming = savedID, label, false
+    closeName()
+    setMessage(L.PRIORITY_SAVED:format(label), ns.Theme.colors.gain)
     ns.MainFrame.refresh()
 end
 
-local function activeCustomID()
+local on = {
+    add = onAdd,
+    save = function()
+        save(editor.editingID, nil)
+    end,
+    saveAs = function()
+        local box = ui.nameBox
+        box:SetText(ns.ProfilePresenter.newName(L.PROFILE_MY_STATS, ns.Profiles.available(), ns.Profiles.get))
+        box:Show()
+        box:SetFocus()
+        box:HighlightText()
+        PriorityList.refresh()
+    end,
+    name = function(text)
+        save(nil, text)
+    end,
+    nameCancel = function()
+        closeName()
+        PriorityList.refresh()
+    end,
+    cancel = function()
+        editor.draft.order, editor.draft.caps = copy(editor.saved)
+        changed()
+    end,
+    reset = function()
+        local baseID = ns.Profiles.baseID()
+        local base = baseID and ns.Profiles.get(baseID)
+        editor.draft.order, editor.draft.caps = copy(base)
+        editor.base = base
+        changed()
+    end,
+    back = function()
+        local state = ns.ProfilePagePresenter.editorState(editor)
+        if state.confirmBack and not editor.confirming then
+            editor.confirming = true
+            return PriorityList.refresh()
+        end
+        closeName()
+        editor = nil
+        closeHandler()
+    end,
+}
+
+function PriorityList.open()
+    local profile = ns.Profiles.active()
     local id = ns.Profiles.activeID()
-    return id and ns.Profiles.isCustom(id) and id or nil
-end
-
-local function onApply()
-    save(activeCustomID())
-end
-
-local function onSaveNew()
-    save(nil)
+    local editingID = id and ns.Profiles.isCustom(id) and id or nil
+    local order, caps = copy(profile)
+    local savedOrder, savedCaps = copy(profile)
+    editor = {
+        draft = { order = order, caps = caps }, base = profile, editingID = editingID,
+        name = editingID and ns.ProfilePresenter.label(profile) or nil,
+        saved = { order = savedOrder, caps = savedCaps },
+    }
+    if ui then
+        closeName()
+    end
 end
 
 function PriorityList.refresh()
-    if not section then
+    if not ui then
         return 0
     end
-    local active = ns.Profiles.active()
-    saveNewButton:SetShown(activeCustomID() ~= nil)
-    if not draft or (not draft.dirty and draft.source ~= active) then
-        startDraft(active, false)
+    if not editor then
+        PriorityList.open()
     end
-    local order = draft.order
-    local presented = ns.ProfilePresenter.priorityRows(order, ns.Priorities.toWeights(order), draft.caps,
+    local order = editor.draft.order
+    local presented = ns.ProfilePresenter.priorityRows(order, ns.Priorities.toWeights(order), editor.draft.caps,
         ns.Priorities.CAPPABLE)
     for i = 1, math.max(#rows, #order) do
         ns.PriorityRows.render(row(i), presented[i], #order)
     end
-    return layout(#order)
+    return ns.PriorityEditor.layout(ui, ns.ProfilePagePresenter.editorState(editor), #order, {
+        canAdd = #ns.Priorities.candidates(order) > 0, message = editor.message, color = editor.messageColor,
+    })
 end
 
-function PriorityList.create(parent)
-    local theme = ns.Theme
-    section = CreateFrame("Frame", nil, parent)
-    hint = section:CreateFontString(nil, "OVERLAY", theme.fonts.small)
-    hint:SetPoint("TOPLEFT")
-    hint:SetPoint("RIGHT")
-    hint:SetJustifyH("LEFT")
-    addButton = button(section, L.PRIORITY_ADD, onAdd)
-    addButton:SetWidth(addButton:GetWidth() + ARROW_SIZE + 4)
-    addButton:GetFontString():SetPoint("CENTER", -(ARROW_SIZE + 4) / 2, 0)
-    local addArrow = addButton:CreateTexture(nil, "ARTWORK")
-    addArrow:SetSize(ARROW_SIZE, ARROW_SIZE)
-    addArrow:SetPoint("RIGHT", -8, 0)
-    addArrow:SetTexture(ns.PriorityRows.ARROW_TEXTURE)
-    addArrow:SetTexCoord(unpack(ns.PriorityRows.ARROW_DOWN))
-    local fromSpec = button(section, L.PRIORITY_FROM_SPEC, onFromSpec)
-    fromSpec:SetPoint("TOPLEFT", addButton, "BOTTOMLEFT", 0, -theme.spacing.gap)
-    local apply = button(section, L.PRIORITY_APPLY, onApply)
-    apply:SetPoint("LEFT", fromSpec, "RIGHT", theme.spacing.gap, 0)
-    saveNewButton = button(section, L.PRIORITY_SAVE_NEW, onSaveNew)
-    saveNewButton:SetPoint("LEFT", apply, "RIGHT", theme.spacing.gap, 0)
-    statusText = section:CreateFontString(nil, "OVERLAY", theme.fonts.small)
-    statusText:SetPoint("TOPLEFT", fromSpec, "BOTTOMLEFT", 0, -theme.spacing.gap)
-    statusText:SetPoint("RIGHT")
-    statusText:SetJustifyH("LEFT")
-    return section
+function PriorityList.create(parent, onClose)
+    closeHandler = onClose
+    ui = ns.PriorityEditor.create(parent, on)
+    return ui.frame
 end

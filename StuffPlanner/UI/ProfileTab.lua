@@ -3,29 +3,29 @@
 -- vue gardée dans StuffPlannerDB.ui.profileView), contenu défilant (UIPanelScrollFrameTemplate, barre cachée
 -- quand tout tient), position de défilement gardée par vue pendant la session.
 -- Poids : carte du profil actif (ns.ProfileSummary, ProfilePagePresenter.card ; « Changer de profil… » :
--- ProfilePagePresenter.changeEntries, Profiles.set ; « Personnaliser » ouvre « Mes stats » et y défile ;
--- « Comparer… » : RowMenuPresenter.compareEntries, Profiles.setSecondary ; « Voir tout » gardé pendant la
--- session), puis sections ns.Section repliables : liste des profils (ns.ProfileGrid sur
--- ProfilePagePresenter.list, menus ns.ProfileActions, import ns.ProfileImport ; ouverte par défaut),
--- « Mes stats » (ns.PriorityList). Progression et Personnages : ns.JournalSections.
+-- ProfilePagePresenter.changeEntries, Profiles.set ; « Personnaliser » remplace la vue par l'éditeur plein
+-- ns.PriorityList, en haut, jusqu'à son Retour ; « Comparer… » : RowMenuPresenter.compareEntries,
+-- Profiles.setSecondary ; « Voir tout » gardé pendant la session), puis la liste des profils (section
+-- ns.Section repliable, ns.ProfileGrid sur ProfilePagePresenter.list, menus ns.ProfileActions, import
+-- ns.ProfileImport ; ouverte par défaut). Progression et Personnages : ns.JournalSections.
 -- MainFrame.show("journal") : vue Progression, en haut.
 -- Charger après MainFrame.lua, Chips.lua, Profiles/Manager.lua, ProfilePresenter.lua,
 -- ProfilePagePresenter.lua, PriorityList.lua, ProfileGrid.lua, ProfileSummary.lua et JournalSections.lua.
 -- S'inscrit par ns.MainFrame.addTab("profile", …) ; rafraîchi par ns.MainFrame.refresh.
--- Repli sauvegardé dans StuffPlannerDB.ui.profileGrid (false = replié) et profileStats.
+-- Repli sauvegardé dans StuffPlannerDB.ui.profileGrid (false = replié).
 
 local _, ns = ...
 
 local L = ns.L
 
 local SCROLLBAR_SPACE = 24
-local STATS = { key = "profileStats" }
 
-local scroll, content, weightsFrame, summaryFrame, viewBar, views
+local scroll, content, weightsFrame, summaryFrame, viewBar, views, editorFrame
 local sections = {}
 local scrolls = {}
-local gridFrame, statsSection
+local gridFrame
 local expanded = false -- « Voir tout » de la carte
+local editing = false -- éditeur « Personnaliser » ouvert à la place de la vue Poids
 
 local function selectProfile(id)
     ns.Profiles.set(id)
@@ -77,16 +77,11 @@ local function renderGrid()
     return ns.ProfileGrid.render(list, selectProfile, describeProfile)
 end
 
-local function renderStats()
-    return ns.PriorityList.refresh()
-end
-
 local function renderWeights()
     local theme = ns.Theme
     local card = ns.ProfilePagePresenter.card(cardContext())
     local y = -(ns.ProfileSummary.render(card, expanded) + theme.spacing.gap)
     for _, section in ipairs(sections) do
-        section.top = -y
         local open
         open, y = section.place(y)
         y = y - theme.spacing.gap
@@ -107,12 +102,20 @@ local function refresh()
     local key, chips = ns.ProfilePagePresenter.views(ns.DB.peek("account", "ui", "profileView"))
     currentView = key
     viewBar:render(chips, showView)
-    weightsFrame:SetShown(key == "weights")
+    local weights = key == "weights"
+    weightsFrame:SetShown(weights and not editing)
+    editorFrame:SetShown(weights and editing)
     for name, view in pairs(views) do
         view.body:SetShown(name == key)
         view.body:SetPoint("TOPLEFT")
     end
-    content:SetHeight(math.max(1, key == "weights" and renderWeights() or views[key].render()))
+    local height
+    if weights then
+        height = editing and ns.PriorityList.refresh() or renderWeights()
+    else
+        height = views[key].render()
+    end
+    content:SetHeight(math.max(1, height))
 end
 
 -- Change de vue ; offset nil = position gardée de la vue (sous-onglet), 0 = en haut (/splan journal).
@@ -131,19 +134,15 @@ local function addSection(spec, title, body, render)
     sections[#sections + 1] = section
 end
 
--- Ouvre une section de la vue Poids et fait défiler jusqu'à son en-tête (« Modifier » du résumé).
-local function reveal(spec)
-    ns.Section.setOpen(spec, true)
+-- « Personnaliser » : éditeur plein sur le profil actif, en haut ; Retour rend la vue Poids en haut.
+local function setEditing(open)
+    editing = open
     showView("weights", 0)
-    for _, section in ipairs(sections) do
-        if section.key == spec.key then
-            scroll:SetVerticalScroll(math.min(section.top, scroll:GetVerticalScrollRange()))
-        end
-    end
 end
 
 local function editStats()
-    reveal(STATS)
+    ns.PriorityList.open()
+    setEditing(true)
 end
 
 local function create(parent)
@@ -170,9 +169,11 @@ local function create(parent)
     summaryFrame:SetPoint("TOPLEFT")
     gridFrame = ns.ProfileGrid.create(weightsFrame)
     addSection({ key = "profileGrid", open = true }, L.PROFILE_HEADER, gridFrame, renderGrid)
-    statsSection = ns.PriorityList.create(weightsFrame)
-    statsSection:SetWidth(weightsFrame:GetWidth())
-    addSection(STATS, L.PROFILE_MY_STATS, statsSection, renderStats)
+    editorFrame = ns.PriorityList.create(content, function()
+        setEditing(false)
+    end)
+    editorFrame:SetPoint("TOPLEFT")
+    editorFrame:SetWidth(content:GetWidth())
     views = ns.JournalSections.create(content)
     return panel
 end

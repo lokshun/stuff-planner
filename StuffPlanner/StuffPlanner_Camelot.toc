@@ -186,6 +186,7 @@ UI\WishlistSection.lua
 UI\GearTab.lua
 UI\StatPicker.lua
 UI\PriorityRows.lua
+UI\PriorityEditor.lua
 UI\PriorityList.lua
 UI\ProfileTooltip.lua
 UI\ProfileImport.lua
